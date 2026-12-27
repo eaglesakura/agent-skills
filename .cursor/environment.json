@@ -1,0 +1,10 @@
+{
+  "name": "agent-skills-apm",
+  "platform": "ubuntu",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": ".."
+  },
+  "user": "ubuntu",
+  "install": "bash scripts/mise/cloud-agent-install.sh"
+}
