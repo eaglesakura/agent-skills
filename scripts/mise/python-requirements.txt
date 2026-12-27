@@ -1,0 +1,3 @@
+# skill-creator の quick_validate.py / package_skill が import yaml する。
+# 6.0.5 は CVE-2026-142207 修正を含み、CPython 3.14 向け wheel がある。
+PyYAML==6.0.5

@@ -18,8 +18,12 @@ run = "bash scripts/mise/packages-install.sh"
 description = "ルートの Markdown（README / AGENTS）を markdownlint-cli2 で検査する"
 run = "markdownlint-cli2 --config .markdownlint.json README.md AGENTS.md"
 
+[tasks."python:packages"]
+description = "mise 管理の python3 へ skill-creator 用の固定パッケージ（PyYAML）を入れる"
+run = "bash scripts/mise/python-packages-install.sh"
+
 [tasks."tools:check"]
-description = "apm / node / npx / python / python3 が .mise.toml の固定版で使えることを確認する"
+description = "apm / node / npx / python / python3 / PyYAML / agent が固定環境で使えることを確認する"
 run = """
 apm --version
 node --version
@@ -27,4 +31,6 @@ npx --version
 python --version
 python3 --version
 markdownlint-cli2 --version
+python3 -c "import yaml; print(yaml.__version__)"
+agent --version
 """

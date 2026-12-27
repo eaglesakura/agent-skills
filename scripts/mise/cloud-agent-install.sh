@@ -6,7 +6,8 @@
 # Processing:
 #   1. ワークスペースへ移動し mise の PATH / データディレクトリを設定する
 #   2. mise trust / mise install で .mise.toml のツールを揃える
-#   3. apm.yml がある場合だけ apm install する。task が無ければ同ディレクトリの
+#   3. python-packages-install.sh があるとき、mise Python へ固定パッケージを入れる
+#   4. apm.yml がある場合だけ apm install する。task が無ければ同ディレクトリの
 #      apm-install.sh にフォールバックする
 #
 # Example:
@@ -33,7 +34,8 @@ export MISE_DATA_DIR="${MISE_DATA_DIR:-/opt/mise}"
 export MISE_CONFIG_DIR="${MISE_CONFIG_DIR:-/opt/mise}"
 export MISE_CACHE_DIR="${MISE_CACHE_DIR:-/opt/mise/cache}"
 export MISE_TRUSTED_CONFIG_PATHS="${MISE_TRUSTED_CONFIG_PATHS:-/workspace:${ROOT}:/opt/agent-skills-build:/agent:/agent/repos}"
-export PATH="/opt/mise/shims:/usr/local/bin:${PATH}"
+export PATH="/opt/mise/shims:${HOME}/.local/bin:/usr/local/bin:${PATH}"
+export CURSOR_AGENT_BIN="${CURSOR_AGENT_BIN:-agent}"
 
 if [[ -f "${ROOT}/.mise.toml" ]]; then
   mise trust
@@ -41,6 +43,10 @@ if [[ -f "${ROOT}/.mise.toml" ]]; then
   mise reshim
 else
   echo "skip mise install (no .mise.toml): ${ROOT}"
+fi
+
+if [[ -f "${SCRIPT_DIR}/python-packages-install.sh" ]]; then
+  bash "${SCRIPT_DIR}/python-packages-install.sh"
 fi
 
 if [[ -f "${ROOT}/apm.yml" ]]; then
