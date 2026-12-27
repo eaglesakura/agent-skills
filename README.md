@@ -18,7 +18,7 @@
 
 ## Cloud Agent 環境
 
-Grok Build Cloud では `.cursor/environment.json` を使う。ツールと task はルートの `.mise.toml` が正本で、install は `scripts/mise/cloud-agent-install.sh` が `mise trust` / `mise install` と、`apm.yml` があるときの `mise run apm:install` を行う。開発時の注意は `AGENTS.md` を参照する。
+Grok Build Cloud では `.cursor/environment.json` を使う。ツールと task はルートの `.mise.toml` が正本で、install は `scripts/mise/cloud-agent-install.sh` が `mise trust` / `mise install`、skill-creator 用の `PyYAML`、および `apm.yml` があるときの `mise run apm:install` を行う。description eval 用の Cursor Agent CLI（`agent`）は Docker イメージへ入れる。開発時の注意は `AGENTS.md` を参照する。
 
 ```bash
 docker build -f .cursor/Dockerfile -t agent-skills-apm .

@@ -18,6 +18,7 @@
 mise trust
 mise install
 mise run tools:check
+mise run python:packages
 mise run apm:install
 mise run packages:install
 mise run lint:markdown
@@ -26,6 +27,8 @@ mise run lint:markdown
 * `apm` は `0.40.1` に固定する
 * `node` は Active LTS の `26.15.1`。`npx` はこの Node に同梱される。Ubuntu 26.04 では Node 26 の実行に `libatomic1` が必要なので、これは `apt` で入れる
 * `python` は bugfix 期間中の `3.14.11`。SKILL は `python3` を呼ぶので、同じ mise 環境の `python3` を使う
+* skill-creator の検証・パッケージ化は `PyYAML` `6.0.5` を使う。導入は `scripts/mise/python-packages-install.sh` と `scripts/mise/python-requirements.txt` が正本で、Cloud Agent の install と Docker イメージビルドが同じスクリプトを呼ぶ
+* description eval は Claude Code（`claude`）ではなく Cursor Agent CLI（`agent`）を使う。導入は `scripts/mise/install-cursor-agent-cli.sh` が正本で、版は `2026.12.23-045d656` に固定する。`CURSOR_AGENT_BIN=agent` を環境へ置く
 * Markdown 検査用に `markdownlint-cli2` `0.25.0` を入れる
 * Flutter / Dart / Go など、SKILL が説明する対象リポジトリのツールはこの環境には入れない
 * `packages/` の Python スクリプトにバージョン制約ファイルは無い。標準ライブラリと `from __future__ import annotations` だけを使う
@@ -39,6 +42,7 @@ Agent は Node 系を `npx`、Python 系を `python` / `python3` で実行する
 * `npx` は未固定パッケージをその場で取得できる。検査は mise で固定した `markdownlint-cli2` を直接使い、未知のパッケージを `npx --yes` で実行しない
 * `npx` に token や秘密情報を引数・環境変数として渡さない
 * リポジトリ内 Python スクリプトは標準ライブラリのみ。`workspace-count-tokens` の `tiktoken` は任意で、入れる場合も内容を確認してからにする
+* skill-creator 本体（`.agents/skills/skill-creator`）の `quick_validate.py` だけが `PyYAML` を必須とする。`anthropic` や `claude` CLI は入れない
 * システム Python / システム Node と混ぜない。バージョン差で `python3` と `npx` の結果が変わる
 
 ```bash
@@ -61,9 +65,39 @@ python3 packages/agentic-workspace/.apm/skills/workspace-count-tokens/scripts/co
 * Markdown 整形は `markdownlint-cli2`。設定は `.markdownlint.json`
 * `cspell.json` と `.vscode/settings.json` は VS Code の Code Spell Checker 用。この環境に cspell CLI は入れていない
 
+### skill-creator の検証・パッケージ化・eval
+
+`/skill-creator` の検証とパッケージ化は mise の `python3` で行う。`quick_validate.py` はスキルディレクトリを引数に取る。
+
+```bash
+python3 .agents/skills/skill-creator/scripts/quick_validate.py packages/cursor-extensions/.apm/skills/claude-alias-cursor
+```
+
+パッケージ化は `scripts.package_skill` をモジュール実行する。cwd は `.agents/skills/skill-creator` にする。別ディレクトリから `python3 -m scripts.package_skill` すると `scripts` パッケージを解決できない。
+
+```bash
+cd .agents/skills/skill-creator
+python3 -m scripts.package_skill /tmp/example-skill /tmp
+```
+
+description 最適化の eval は skill-creator の `python -m scripts.run_loop` / `run_eval` / `improve_description` を実行しない。これらは `claude -p` 前提である。代わりに `claude-alias-cursor` の `scripts/trigger_opt_cursor.py` を使う。
+
+```bash
+python3 packages/cursor-extensions/.apm/skills/claude-alias-cursor/scripts/trigger_opt_cursor.py \
+  --eval-set /path/to/trigger-eval.json \
+  --skill-path /path/to/target-skill \
+  --results-out /path/to/results.json \
+  --max-iterations 5 \
+  --verbose
+```
+
+* CLI 起動確認は `agent --version` と `agent --help`、および `trigger_opt_cursor.py --help`
+* ライブ eval には認証が必要である。対話環境は `agent login`、スクリプト / CI / Cloud Agent は環境変数 `CURSOR_API_KEY` を使う
+* 認証情報をコマンド引数やリポジトリへ書かない
+
 ## Cloud Agent
 
-`.cursor/environment.json` は Ubuntu で `.cursor/Dockerfile` をビルドし、install で `scripts/mise/cloud-agent-install.sh` を実行する。イメージビルド時に `apm` / `node` / `npx` / `python` / `python3` の起動確認を行う。このスクリプトを他リポジトリへ流用する場合は、`.mise.toml` の `apm:install` task か `scripts/mise/apm-install.sh` のどちらかが必要である。
+`.cursor/environment.json` は Ubuntu で `.cursor/Dockerfile` をビルドし、install で `scripts/mise/cloud-agent-install.sh` を実行する。イメージビルド時に `apm` / `node` / `npx` / `python` / `python3` / `PyYAML` / `agent` の起動確認を行う。このスクリプトを他リポジトリへ流用する場合は、`.mise.toml` の `apm:install` task か `scripts/mise/apm-install.sh` のどちらかが必要である。
 
 ```bash
 docker build -f .cursor/Dockerfile -t agent-skills-apm .

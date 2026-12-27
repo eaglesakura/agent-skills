@@ -19,15 +19,18 @@ ENV LANG=C.UTF-8 \
     MISE_CONFIG_DIR=/opt/mise \
     MISE_CACHE_DIR=/opt/mise/cache \
     MISE_TRUSTED_CONFIG_PATHS=/workspace:/opt/agent-skills-build:/agent:/agent/repos \
-    PATH=/opt/mise/shims:/usr/local/bin:${PATH}
+    CURSOR_AGENT_BIN=agent \
+    PATH=/opt/mise/shims:/home/ubuntu/.local/bin:/usr/local/bin:${PATH}
 
 RUN apt-get update \
   && apt-get install -y --no-install-recommends \
     ca-certificates \
     curl \
     git \
+    gzip \
     libatomic1 \
     sudo \
+    tar \
     unzip \
     xz-utils \
     zip \
@@ -61,7 +64,8 @@ RUN printf '%s\n' \
   'export MISE_CONFIG_DIR=/opt/mise' \
   'export MISE_CACHE_DIR=/opt/mise/cache' \
   'export MISE_TRUSTED_CONFIG_PATHS=/workspace:/opt/agent-skills-build:/agent:/agent/repos' \
-  'export PATH="/opt/mise/shims:/usr/local/bin:${PATH}"' \
+  'export CURSOR_AGENT_BIN=agent' \
+  'export PATH="/opt/mise/shims:/home/ubuntu/.local/bin:/usr/local/bin:${PATH}"' \
   > /etc/profile.d/mise.sh \
   && chmod 644 /etc/profile.d/mise.sh
 
@@ -69,6 +73,7 @@ USER ubuntu
 WORKDIR /opt/agent-skills-build
 
 COPY --chown=ubuntu:ubuntu .mise.toml ./.mise.toml
+COPY --chown=ubuntu:ubuntu scripts/mise/python-requirements.txt scripts/mise/python-packages-install.sh scripts/mise/install-cursor-agent-cli.sh ./scripts/mise/
 
 RUN mise trust \
   && mise install \
@@ -78,6 +83,17 @@ RUN mise trust \
   && npx --version \
   && python --version \
   && python3 --version \
-  && markdownlint-cli2 --version
+  && markdownlint-cli2 --version \
+  && bash ./scripts/mise/python-packages-install.sh \
+  && python3 -c "import yaml; print(yaml.__version__)" \
+  && bash ./scripts/mise/install-cursor-agent-cli.sh
+
+# ubuntu では /usr/local/bin に書けないため、login PATH 用に root で symlink する。
+USER root
+RUN ln -sfn /home/ubuntu/.local/bin/agent /usr/local/bin/agent \
+  && ln -sfn /home/ubuntu/.local/bin/cursor-agent /usr/local/bin/cursor-agent \
+  && agent --version \
+  && agent --help >/dev/null
+USER ubuntu
 
 WORKDIR /workspace
