@@ -63,7 +63,7 @@ python3 packages/agentic-workspace/.apm/skills/workspace-count-tokens/scripts/co
 
 ## Cloud Agent
 
-`.cursor/environment.json` は Ubuntu で `.cursor/Dockerfile` をビルドし、install で `scripts/mise/cloud-agent-install.sh` を実行する。イメージビルド時に `apm` / `node` / `npx` / `python` / `python3` の起動確認を行う。
+`.cursor/environment.json` は Ubuntu で `.cursor/Dockerfile` をビルドし、install で `scripts/mise/cloud-agent-install.sh` を実行する。イメージビルド時に `apm` / `node` / `npx` / `python` / `python3` の起動確認を行う。このスクリプトを他リポジトリへ流用する場合は、`.mise.toml` の `apm:install` task か `scripts/mise/apm-install.sh` のどちらかが必要である。
 
 ```bash
 docker build -f .cursor/Dockerfile -t agent-skills-apm .

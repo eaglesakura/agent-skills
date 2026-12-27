@@ -43,11 +43,14 @@ dependencies:
   apm:
 EOF
   found=0
+  package_names=()
   for package_manifest in "${ROOT}"/packages/*/apm.yml; do
     [[ -f "${package_manifest}" ]] || continue
     package_dir="$(cd "$(dirname "${package_manifest}")" && pwd)"
-    printf '    - path: %s\n' "${package_dir}"
-    found=1
+    package_names+=("$(basename "${package_dir}")")
+    # YAML 単一引用符。path 内の ' は '' にエスケープする
+    printf "    - path: '%s'\n" "${package_dir//\'/\'\'}"
+    found=$((found + 1))
   done
   if [[ "${found}" -eq 0 ]]; then
     echo "error: no packages/*/apm.yml found under ${ROOT}" >&2
@@ -65,10 +68,21 @@ cd "${workdir}"
 mise trust
 apm_install_with_sanitized_git "$@"
 
+missing=0
+for package_name in "${package_names[@]}"; do
+  if [[ ! -d "${workdir}/apm_modules/_local/${package_name}" ]]; then
+    echo "error: package was not installed: ${package_name}" >&2
+    missing=1
+  fi
+done
+if [[ "${missing}" -ne 0 ]]; then
+  exit 1
+fi
+
 skill_count="$(find "${workdir}/.agents/skills" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | wc -l | tr -d ' ')"
 if [[ "${skill_count}" -eq 0 ]]; then
   echo "error: packages install produced no skills under ${workdir}/.agents/skills" >&2
   exit 1
 fi
 
-echo "packages install ok: ${skill_count} skill directories"
+echo "packages install ok: ${found} packages, ${skill_count} skill directories"

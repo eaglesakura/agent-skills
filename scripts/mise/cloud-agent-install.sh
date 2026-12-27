@@ -6,7 +6,8 @@
 # Processing:
 #   1. ワークスペースへ移動し mise の PATH / データディレクトリを設定する
 #   2. mise trust / mise install で .mise.toml のツールを揃える
-#   3. apm.yml がある場合だけ mise run apm:install を実行する
+#   3. apm.yml がある場合だけ apm install する。task が無ければ同ディレクトリの
+#      apm-install.sh にフォールバックする
 #
 # Example:
 #   bash scripts/mise/cloud-agent-install.sh
@@ -44,7 +45,14 @@ fi
 
 if [[ -f "${ROOT}/apm.yml" ]]; then
   echo "apm install: ${ROOT}"
-  mise run apm:install
+  if [[ -f "${ROOT}/.mise.toml" ]] && mise task ls 2>/dev/null | grep -qE '(^|[[:space:]])apm:install($|[[:space:]])'; then
+    mise run apm:install
+  elif [[ -f "${SCRIPT_DIR}/apm-install.sh" ]]; then
+    bash "${SCRIPT_DIR}/apm-install.sh"
+  else
+    echo "error: apm.yml exists but neither apm:install task nor apm-install.sh is available" >&2
+    exit 1
+  fi
 else
   echo "skip apm install (no apm.yml): ${ROOT}"
 fi
