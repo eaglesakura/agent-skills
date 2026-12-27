@@ -16,6 +16,16 @@
 * 必要なpackageもしくはSKILLのみを選択して導入することが可能
 * 各パッケージの SKILL・Command・Sub Agent の詳細は、パッケージごとの README を参照する。
 
+## Cloud Agent 環境
+
+Grok Build Cloud では `.cursor/environment.json` を使う。ツールと task はルートの `.mise.toml` が正本で、install は `scripts/mise/cloud-agent-install.sh` が `mise trust` / `mise install` と、`apm.yml` があるときの `mise run apm:install` を行う。開発時の注意は `AGENTS.md` を参照する。
+
+```bash
+docker build -f .cursor/Dockerfile -t agent-skills-apm .
+bash scripts/mise/cloud-agent-install.sh
+mise run packages:install
+```
+
 | パッケージ | 用途 | 依存の書き方 |
 | --- | --- | --- |
 | [`agent-creator`](packages/agent-creator/README.md) | SKILL・slash-command・Sub Agent の作成・改訂 | `eaglesakura/agent-skills/packages/agent-creator` |

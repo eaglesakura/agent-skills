@@ -1,0 +1,30 @@
+[tools]
+# SKILL 開発・検証向け。Flutter / GUI ツールは入れない。
+# node は Active LTS、python は bugfix 期間中の 3.14 系を固定する。
+"github:microsoft/apm" = "0.40.1"
+python = "3.14.11"
+node = "26.15.1"
+"npm:markdownlint-cli2" = "0.25.0"
+
+[tasks."apm:install"]
+description = "ルート apm.yml の依存を、credential 付き url.insteadOf を外して install する"
+run = "bash scripts/mise/apm-install.sh"
+
+[tasks."packages:install"]
+description = "packages/ 配下の全 SKILL パッケージを一時プロジェクトへ apm install して再現確認する"
+run = "bash scripts/mise/packages-install.sh"
+
+[tasks."lint:markdown"]
+description = "ルートの Markdown（README / AGENTS）を markdownlint-cli2 で検査する"
+run = "markdownlint-cli2 --config .markdownlint.json README.md AGENTS.md"
+
+[tasks."tools:check"]
+description = "apm / node / npx / python / python3 が .mise.toml の固定版で使えることを確認する"
+run = """
+apm --version
+node --version
+npx --version
+python --version
+python3 --version
+markdownlint-cli2 --version
+"""
