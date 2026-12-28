@@ -246,7 +246,16 @@ flowchart TD
 5. タイムアウトを決める（既定 120分 = 7200秒）
 6. `/loop` に従い、デッドライン wake を **1本だけ** 武装する（例: `AGENT_LOOP_WAKE_codingloop`）
 7. 開始時刻・デッドライン・要件計画・完了条件・`N=1` を作業メモに残す
-8. `/xm3-assistant --agent research` 経由で `/show-me-your-work` と `/principle-sequence-verifiable-units` を明示起動する。3 モデル合議は維持し、`arena` / `swarm` で置き換えない
+8. 次の契約で `/xm3-assistant --agent research` を起動し、`/show-me-your-work` と `/principle-sequence-verifiable-units` を明示起動する。3 モデル合議は維持し、`arena` / `swarm` で置き換えない
+
+```text
+/xm3-assistant --agent research
+---
+主題: {要件計画の主題}
+工程: coding-loop
+使う pstack: show-me-your-work, principle-sequence-verifiable-units
+計画ファイル: {path}
+```
 
 `pstack` 未導入時の終了文言:
 
@@ -350,8 +359,8 @@ Status 凡例（正本は `references/review-template.md`）:
   （確認目的である旨をプロンプトに「確認のみ／差分検証」と明示）
 
 起動方式:
-  当該種別の agent ID が作業メモにある → resume（同一 Context）
-  無い／resume 失敗 → 新規起動し、新しい ID をメモする
+  当該種別の agent ID が作業メモにある → `/xm3-assistant --agent … --resume {agent ID}`（同一 Context）
+  無い／resume 失敗 → `/xm3-assistant --agent …` で新規起動し、返却された新しい ID をメモする
   resume / 新規起動のどちらも「レビュー起動回数」に +1 する
 
 確認プロンプトに必ず含める（短く）:

@@ -19,9 +19,10 @@
 
 ## アセットディレクトリ
 
-* `assets/`
-* `../xm3-assistant/assets/`
+* `./`
 * `apm_modules/**/coding-xm3/.apm/skills/xm3-assistant/assets/`
+
+`/xm3-assistant` は解決済みのテンプレート path を Sub Agent へ渡す。渡された path があるときはそれを優先する。
 
 ## 実施タスク
 

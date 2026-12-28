@@ -221,18 +221,36 @@ Grok Plugin として pstack をインストールしてください。
     ユーザーが明示的に指示するまで、詳細設計と実装は行いません。
     ```
 
-* 入力が確定したあと、理解の解像度を上げるために `/xm3-assistant --agent research` を使い、`pstack` の `/in-your-own-words` と `/sharpen` を明示起動する
+* 入力が確定したあと、理解の解像度を上げるために次の契約で `/xm3-assistant --agent research` を起動し、`pstack` の `/in-your-own-words` と `/sharpen` を明示起動する
+
+    ```text
+    /xm3-assistant --agent research
+    ---
+    主題: {確定した要件定義情報}
+    工程: coding-requirement
+    使う pstack: in-your-own-words, sharpen
+    ```
+
 * `xm3-software-requirement` SKILL をロードする
 * `{assets}/requirements.md` を `workspace-resolve-agent-assets` で解決してからロードする
 * ユーザー要件と関連情報を整理し、計画ファイルへ書き出す（実装差分・詳細設計は書かない）
 
 ### ステップ1-B: 情報収集と整理
 
-* `/xm3-assistant --agent research` で次を明示起動する
+* 次の契約で `/xm3-assistant --agent research` を起動し、次を明示起動する
   * `/how` 現状実装
   * `/why` 既存設計の経緯
   * `/recall` 関連する過去判断・ドキュメント
   * `/blast-radius` 影響範囲
+
+    ```text
+    /xm3-assistant --agent research
+    ---
+    主題: {確定した要件定義情報}
+    工程: coding-requirement
+    使う pstack: how, why, recall, blast-radius
+    ```
+
 * `xm3-software-requirement` と協調し、収集結果を `{assets}/requirements.md` の「情報収集と整理」へ書く
 * 収集できなかった項目は未確認として残し、推測で確定しない
 

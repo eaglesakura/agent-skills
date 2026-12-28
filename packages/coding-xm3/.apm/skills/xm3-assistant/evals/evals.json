@@ -10,7 +10,8 @@
         "Resolves assets/requirement-reviewer.md",
         "Passes the payload below --- to a generic Sub Agent",
         "Does not launch a standalone coding-assistant.requirement-reviewer agent",
-        "Inherits the parent model when --model is omitted"
+        "Inherits the parent model when --model is omitted",
+        "Returns an agent ID that the parent can pass back with --resume"
       ]
     },
     {

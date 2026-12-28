@@ -174,14 +174,23 @@ else:
 
   | 条件 | 起動方式 |
   | --- | --- |
-  | イテレーション 1、または当該種別の agent ID が作業メモに無い | **新規起動**（`/xm3-assistant --agent …` で汎用 Sub Agent を起こす） |
-  | イテレーション ≥ 2 かつ作業メモに当該種別の agent ID がある | **`resume`**（同一 Agent・同一 Context。新規起動しない） |
-  | agent ID が失効・エラーで resume 不能 | 当該種別だけ **新規起動にフォールバック**し、新しい ID をメモし直す |
+  | イテレーション 1、または当該種別の agent ID が作業メモに無い | **新規起動**（`/xm3-assistant --agent …` と `---` payload で汎用 Sub Agent を起こす） |
+  | イテレーション ≥ 2 かつ作業メモに当該種別の agent ID がある | **`resume`**（`/xm3-assistant --agent … --resume {agent ID}`。同一 Agent・同一 Context。新規起動しない） |
+  | agent ID が失効・エラーで resume 不能 | `/xm3-assistant` が当該種別だけ **新規起動にフォールバック**し、新しい ID を返す。親はメモし直す |
 
   * 通常レビューと DO NOT 監査は **別 Agent** なので ID も別（例: `review_agent_id` / `donot_agent_id`）
   * モードが `通常のみ` / `DO NOTのみ` なら、動かす種別だけ新規起動または resume する
   * `resume` も「レビュー起動」に数え、親の上限（同一 N で最大 3 回）に含める
-  * イテレーション 1 の完了後、返却された agent ID を作業メモへ必ず残す（親 `coding-loop` が外側でも保持してよい）
+  * イテレーション 1 の完了後、`/xm3-assistant` が返した agent ID を作業メモへ必ず残す（親 `coding-loop` が外側でも保持してよい）
+  * resume 時の呼び出し例:
+
+    ```text
+    /xm3-assistant --agent software-design-reviewer --resume {review_agent_id}
+    ---
+    モード: 差分検証。主対象は 再レビュー待ち の解消確認のみ
+    計画ファイル: {path}
+    指摘ファイル: {review path}
+    ```
 
 * 起動／resume する Agent のプロンプトに必ず含める:
   * 計画パス

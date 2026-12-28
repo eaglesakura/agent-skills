@@ -26,9 +26,11 @@ disable-model-invocation: true
 * `--agent` で役割を指定する
 * `---` より下の本文が Sub Agent への payload である
 * 本 SKILL が対応プロンプト、テンプレート path、必要な `pstack` 参照を解決する
+* 解決済みテンプレート path は Sub Agent へ渡す。プロンプト資産側の `{assets}/` 解決より、渡された path を優先する
 * `research` は `pstack` 導入済みが前提である。未導入ならインストールを促し、本コマンドを直ちに終了する
 * Sub Agent の model / agent は、明示指定が無い限り親 Agent を引き継ぐ（Auto）
 * `--model` または `--agent-model` があるときだけ、その指定に従う
+* 確認レビューで同一 Agent を続けるときは `--resume {agent ID}` を付ける。起動結果には agent ID を含めて親へ返す
 
 ### Example
 
@@ -60,6 +62,14 @@ DO NOT 監査を実施してください。
 ---
 計画ファイル: .ai-agent/plan/login-home.md
 ステップ1のみ実装してください。
+```
+
+```text
+/xm3-assistant --agent software-design-reviewer --resume {agent ID}
+---
+モード: 差分検証。主対象は 再レビュー待ち の解消確認のみ
+計画ファイル: .ai-agent/plan/login-home_1.md
+指摘ファイル: .ai-agent/plan/login-home_1_review.md
 ```
 
 ## 関連ファイル
@@ -105,12 +115,20 @@ DO NOT 監査を実施してください。
 * `--model` または `--agent-model` があるときだけ使う
 * 未指定なら親 Agent を引き継ぐ（Auto）
 
+### Optional: resume 対象の agent ID
+
+* `--resume {agent ID}` があるときだけ使う
+* 確認レビュー（イテレーション ≥ 2）で、作業メモに当該種別の agent ID があるときに指定する
+* 未指定なら新規起動する
+* ID が解釈不能な場合は対話せずエラー終了する
+
 ## 出力
 
 ### Required: Sub Agent 結果
 
-* 起動した汎用 Sub Agent の返却を、親へそのまま渡す
-* 成功条件: 対応プロンプトを解決し、payload を渡し、結果を受け取っていること
+* 起動または resume した汎用 Sub Agent の返却を、親へ渡す
+* 返却には agent ID を含める。親は作業メモへ残し、次回の `--resume` に使う
+* 成功条件: 対応プロンプトを解決し、payload を渡し、結果と agent ID を受け取っていること
 
 ## 手順
 
@@ -123,11 +141,14 @@ flowchart TD
     Step1 --> Step2["ステップ2 model 継承を確定"]
     Step2 --> Research{"役割が research か"}
     Research -->|はい| Pstack{"pstack 導入済みか"}
-    Research -->|いいえ| Step3B["ステップ3-B 汎用 Sub Agent を起動"]
+    Research -->|いいえ| Resume{"--resume があるか"}
+    Resume -->|はい| Step3BResume["ステップ3-B resume。不能なら新規起動"]
+    Resume -->|いいえ| Step3B["ステップ3-B 汎用 Sub Agent を新規起動"]
     Pstack -->|いいえ| AbortPstack["インストールを促して終了"]
     Pstack -->|はい| Step3A["ステップ3-A pstack 明示起動"]
-    Step3A --> Done["Sub Agent 結果を親へ返す"]
+    Step3A --> Done["Sub Agent 結果と agent ID を親へ返す"]
     Step3B --> Done
+    Step3BResume --> Done
 ```
 
 ### バリデーション
@@ -139,10 +160,13 @@ flowchart TD
 | 役割 | {確定した --agent 値、または空} | ✅️ |
 | payload | {--- より下の本文、または空} | ✅️ |
 | model / agent | {明示指定、または「親を引き継ぐ」} | ✅️ |
+| resume 対象の agent ID | {確定した ID、または空（新規起動）} | ✅️ |
 
 * 役割が許可値に無い、または空なら `役割` を ⛔️ とする
 * payload が空なら `payload` を ⛔️ とする
 * model / agent が未指定なら値を「親を引き継ぐ」とし ✅️ とする
+* `--resume` が指定されているが ID が空／解釈不能なら `resume 対象の agent ID` を ⛔️ とする
+* `--resume` が無い場合は値を空（新規起動）とし ✅️ とする
 * 1つでも ⛔️ なら対話せず終了する
 
 ```markdown
@@ -187,12 +211,15 @@ Grok Plugin として pstack をインストールしてください。
 ### ステップ3-B: 汎用 Sub Agent を起動
 
 * 独立した XM3 専用 Sub Agent 名は使わない
+* `--resume {agent ID}` がある場合は、同一 Agent を resume する。新規起動しない
+* resume が失効・エラーで不能なときだけ、当該呼び出しを新規起動へ切り替え、新しい agent ID を返す
+* `--resume` が無い場合は新規起動する
 * 汎用 Sub Agent に次を渡す
   * 解決したプロンプト本文
   * `---` より下の payload
   * 解決したテンプレート path
   * プロンプトが要求する Required SKILL（`agent-call-sub-agent` に従う）
-* 結果を親へ返す
+* 結果と agent ID を親へ返す
 
 ## ガードレール
 
@@ -217,6 +244,8 @@ Grok Plugin として pstack をインストールしてください。
 
 * `--agent` と `---` 以下の payload が揃ってから起動する
 * プロンプト・テンプレート・`pstack` 参照は本 SKILL が解決する
+* 起動結果の agent ID を親へ返し、確認レビューでは `--resume {agent ID}` で同一 Agent を続ける
+* resume 不能時だけ新規起動へ切り替え、新しい ID を返す
 
 ### DO: 親の model / agent を既定で引き継ぐ
 

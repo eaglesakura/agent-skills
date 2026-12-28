@@ -142,9 +142,20 @@ flowchart TD
 
 ### ステップ3: 必要に応じたレビュー
 
-* 必要に応じ、Sub Agent を呼び出してレビューを受ける
-  * `/xm3-assistant --agent plan-reviewer`
-  * `/xm3-assistant --agent requirement-reviewer`
+* 必要に応じ、次の契約でレビューを受ける
+
+  ```text
+  /xm3-assistant --agent plan-reviewer
+  ---
+  {計画レビューを受ける内容}
+  ```
+
+  ```text
+  /xm3-assistant --agent requirement-reviewer
+  ---
+  {要件レビューを受ける内容}
+  ```
+
 * レビュー結果を反映したうえで、初期化結果（および提案内容）を返す
 
 ## ガードレール

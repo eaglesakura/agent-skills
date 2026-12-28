@@ -201,7 +201,14 @@ Grok Plugin として pstack をインストールしてください。
 
 ### ステップ2-A: シニアへ引き継ぎ
 
-* `{assets}/work-orders.md` の「ジュニア失敗時のシニア引き継ぎ」に従い、`/xm3-assistant --agent senior-engineer` へ未完了ステップの継続を依頼する
+* `{assets}/work-orders.md` の「ジュニア失敗時のシニア引き継ぎ」に従い、次の契約で未完了ステップの継続を依頼する
+
+    ```text
+    /xm3-assistant --agent senior-engineer
+    ---
+    {シニア引き継ぎ指示}
+    ```
+
 * 完了後、ステップ2-B へ進む
 
 ### ステップ2-B: 結果統合
@@ -219,9 +226,25 @@ Grok Plugin として pstack をインストールしてください。
 
 ### ステップ3: 品質フォローアップ
 
-* `{assets}/work-orders.md` の「品質担保（シニア）」に従い、`/xm3-assistant --agent senior-engineer` へ品質フォローアップを依頼する
+* `{assets}/work-orders.md` の「品質担保（シニア）」に従い、次の契約で品質フォローアップを依頼する
+
+    ```text
+    /xm3-assistant --agent senior-engineer
+    ---
+    {品質担保指示}
+    ```
+
   * コメント方針は `/coding-comment` も適宜参照する
-* 完了判定は `/principle-prove-it-works` を `/xm3-assistant --agent research` 経由で明示起動し、動作証拠で行う
+* 完了判定は次の契約で `/principle-prove-it-works` を明示起動し、動作証拠で行う
+
+    ```text
+    /xm3-assistant --agent research
+    ---
+    主題: {実装結果の検証}
+    工程: coding-execute
+    使う pstack: principle-prove-it-works
+    ```
+
 * `/tdd` は入力で明示されたときだけ使う
 * 実施内容に基づき、計画ファイルのチェックリストを更新する
 * 「実行結果サマリ」の形式で最終結果を返す

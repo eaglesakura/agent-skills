@@ -205,7 +205,17 @@ Grok Plugin として pstack をインストールしてください。
     ```
 
 * 既存の計画ファイルの内容（特に要件）を確認する
-* `/xm3-assistant --agent research` で `/how` `/why` `/architect` を明示起動し、既存パターン調査と型・モジュール構造の先行設計材料を集める
+* 次の契約で `/xm3-assistant --agent research` を起動し、`/how` `/why` `/architect` を明示起動して既存パターン調査と型・モジュール構造の先行設計材料を集める
+
+    ```text
+    /xm3-assistant --agent research
+    ---
+    主題: {計画の主題}
+    工程: coding-design
+    使う pstack: how, why, architect
+    計画ファイル: {path}
+    ```
+
 * `xm3-software-design` SKILL をロードする
 * `{assets}/design.md` を `workspace-resolve-agent-assets` で解決してからロードする
 * `xm3-assistant-agent-job-description` 等からジュニアエンジニアの技能定義と提案粒度を確定する
@@ -220,7 +230,16 @@ Grok Plugin として pstack をインストールしてください。
 ### ステップ2: 実装計画のレビュー
 
 * `/xm3-assistant` によるレビュー実施
-  * `/xm3-assistant --agent software-design-reviewer` でレビューを受ける
+  * 次の契約で `/xm3-assistant --agent software-design-reviewer` を起動してレビューを受ける
+
+    ```text
+    /xm3-assistant --agent software-design-reviewer
+    ---
+    計画ファイル: {path}
+    今回の基準: {cascade で選んだ 1 段}
+    {レビューしてほしい観点}
+    ```
+
     * セキュリティおよびコーディングの一般的アンチパターンに抵触していないか（cascade とは別枠）
     * 設計・実装観点の基準は次の **cascade** で選ぶ。上から「使える指示があるか」を判定し、**最初にヒットした 1 段だけ**を使う。下位へは降りない。1〜6 を同時に総ざらいしない
       1. プロンプトに特別な指示がある → その指示を優先してレビューする
@@ -230,9 +249,11 @@ Grok Plugin として pstack をインストールしてください。
       5. （4 が無い）コミュニティ推奨が特定できる → コミュニティ推奨をもとにレビューする
       6. （5 が無い）一般的なコーディングパターンでレビューする
     * payload には選んだ cascade 段を明示する（例: `今回の基準: プロジェクト docs`）
-  * `/xm3-assistant --agent software-design-audit` を実行し、詳細設計の DO NOT 抵触を監査する
+  * 次の契約で `/xm3-assistant --agent software-design-audit` を起動し、詳細設計の DO NOT 抵触を監査する
 
-    ```markdown
+    ```text
+    /xm3-assistant --agent software-design-audit
+    ---
     # DO NOT 監査
 
     * `docs/` および `{skill}/references/` の `DO NOT` 見出しと、詳細設計を突合してください。
@@ -241,7 +262,16 @@ Grok Plugin として pstack をインストールしてください。
     計画ファイル: [{計画名}]({path/to/plan.md})
     ```
 
-  * 任意: `/xm3-assistant --agent research` 経由で `/interrogate` を追加の敵対的レビューとして使ってよい。既存 reviewer と DO NOT 監査は省略しない
+  * 任意: 次の契約で `/xm3-assistant --agent research` を起動し、`/interrogate` を追加の敵対的レビューとして使ってよい。既存 reviewer と DO NOT 監査は省略しない
+
+    ```text
+    /xm3-assistant --agent research
+    ---
+    主題: {計画の主題}
+    工程: coding-design
+    使う pstack: interrogate
+    計画ファイル: {path}
+    ```
 
 * すべてのレビュー完了を待つ
 * 指摘内容を「レビュー指摘内容」の形式で整理して出す
@@ -256,9 +286,11 @@ Grok Plugin として pstack をインストールしてください。
   * DO NOT監査結果 → 反映する
   * その他は保留とする
   * 単発実行では保留のままでよい。`/loop /coding-loop` 配下では上位の `coding-loop` が保留・未処理指摘の承認／否認を再判断する
-* `/xm3-assistant --agent plan-reviewer` で、ジュニア視点の計画実現性を確認する
+* 次の契約で `/xm3-assistant --agent plan-reviewer` を起動し、ジュニア視点の計画実現性を確認する
 
-  ```markdown
+  ```text
+  /xm3-assistant --agent plan-reviewer
+  ---
   # 計画の実現性確認
 
   * 計画ファイルを確認し、 `ジュニアエンジニア` が計画を実施できるか査読してください。
