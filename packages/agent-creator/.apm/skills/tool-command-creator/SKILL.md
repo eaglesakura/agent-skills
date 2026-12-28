@@ -4,7 +4,7 @@ description: >-
   Cursor の slash-command（`.cursor/commands/*.md` や `.apm/prompts/*.prompt.md`）を
   新規作成・改訂する SKILL。テンプレート準拠の Help情報 / Example / 関連ファイル /
   アセットディレクトリ / 入出力 / Mermaid 手順 / バリデーション / ガードレールを書く。
-  「slash-command を作って」「/coding.xxx を追加」「コマンドをフローチャート付きで書いて」
+  「slash-command を作って」「/coding-xxx を追加」「コマンドをフローチャート付きで書いて」
   「テンプレートに合わせてコマンドを直して」「{assets}/ を使うコマンドを書いて」のときは必ず使う。
   SKILL 本体の作成は skill-creator / tool-skill-creator-extension、
   `{assets}/` の実行時解決は workspace-resolve-agent-assets を使う。

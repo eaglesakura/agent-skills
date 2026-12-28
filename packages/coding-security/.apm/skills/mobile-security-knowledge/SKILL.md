@@ -3,11 +3,11 @@ name: mobile-security-knowledge
 description: >-
   モバイル／バックエンド／GCP／Firebase のセキュリティナレッジを、同梱 references から
   markdown-search の段階ロードで引き、要件の DO 提案とレビューの DO NOT 監査に使う。
-  `/plan.init`・Plan モード初期化・実装計画、`/coding.requirement`・要件定義・計画ファイル
+  `/plan.init`・Plan モード初期化・実装計画、`/coding-requirement`・要件定義・計画ファイル
   （`.ai-agent/plan`）の要件／技術要件／セキュリティ要件／暗黙的な要件の整理、
-  `/coding.design`・詳細設計・ジュニア実装粒度への落とし込み、
-  `/coding.loop`・`/loop /coding.loop`・DO NOT 監査クリア・Coding-Commands の自律ループ、
-  および `engineer-software-requirement` / `engineer-software-design` と併用する作業では
+  `/coding-design`・詳細設計・ジュニア実装粒度への落とし込み、
+  `/coding-loop`・`/loop /coding-loop`・DO NOT 監査クリア・Coding-Commands の自律ループ、
+  および `xm3-software-requirement` / `xm3-software-design` と併用する作業では
   必ずロードする（これらのコマンドが SKILL 名を直書きしていなくても、同時利用が前提）。
   コードレビュー、セキュリティレビュー、PR 指摘、AndroidManifest・ATS・IAM・App Check・
   Security Rules・OWASP MAS／MASTG の確認、機密・暗号化・権限・認証・不正対策・クラウド基盤の
@@ -24,13 +24,13 @@ description: >-
 ## いつ使うか
 
 * `/plan.init` / Plan モードで実装計画・関連 SKILL 適用を行うとき
-* `/coding.requirement` で要件・技術要件・セキュリティ要件・暗黙要件を計画へ落とすとき
-* `/coding.design` で詳細設計し、DO／推奨に沿った実装方針を書くとき
-* `/coding.loop`（`/loop /coding.loop`）で DO NOT 監査を含む設計→実装ループを回すとき
+* `/coding-requirement` で要件・技術要件・セキュリティ要件・暗黙要件を計画へ落とすとき
+* `/coding-design` で詳細設計し、DO／推奨に沿った実装方針を書くとき
+* `/coding-loop`（`/loop /coding-loop`）で DO NOT 監査を含む設計→実装ループを回すとき
 * コードレビュー・セキュリティレビューで、禁止事項（DO NOT）を洗い出すとき
 * 上記以外でも、認証・権限・暗号・クラウド／Firebase／モバイル基盤の話が出たとき
 
-Coding-Commands（`plan.init` / `coding.requirement` / `coding.design` / `coding.loop`）側は本 SKILL への直リンクを持たない。
+Coding-Commands（`plan.init` / `coding-requirement` / `coding-design` / `coding-loop`）側は本 SKILL への直リンクを持たない。
 **同時利用が前提**のため、それらのフローに入ったら本 SKILL を自らロードし、探査手順を適用する。
 
 ## Coding-Commands / Plan 併用時の振る舞い
@@ -40,11 +40,11 @@ Coding-Commands（`plan.init` / `coding.requirement` / `coding.design` / `coding
 | 合図 | 本 SKILL での主作業 |
 | --- | --- |
 | `/plan.init` / Plan モード | 主題に触れる領域の `references/` を Stage 1 で当たり、関連 DO を計画提案に織り込む |
-| `/coding.requirement` | `### DO:` を「セキュリティ要件」または「技術要件」（および暗黙的な要件）へ参照付きで提案する |
-| `/coding.design` | 詳細設計が DO に沿い、関連 `### DO NOT:` を設計に残さない |
-| `/coding.loop` / DO NOT 監査 | ループのゲートとして関連 DO NOT を照合し、**残 0 件**になるまで指摘・差し戻しする |
+| `/coding-requirement` | `### DO:` を「セキュリティ要件」または「技術要件」（および暗黙的な要件）へ参照付きで提案する |
+| `/coding-design` | 詳細設計が DO に沿い、関連 `### DO NOT:` を設計に残さない |
+| `/coding-loop` / DO NOT 監査 | ループのゲートとして関連 DO NOT を照合し、**残 0 件**になるまで指摘・差し戻しする |
 
-`engineer-software-requirement` / `engineer-software-design` が「関連 SKILL・ドキュメントの DO / DO NOT を使え」と指示している場合も、その正本探索先として本 SKILL の `references/` を使う。
+`xm3-software-requirement` / `xm3-software-design` が「関連 SKILL・ドキュメントの DO / DO NOT を使え」と指示している場合も、その正本探索先として本 SKILL の `references/` を使う。
 
 ## 前提
 

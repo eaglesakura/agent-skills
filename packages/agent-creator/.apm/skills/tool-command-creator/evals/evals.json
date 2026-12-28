@@ -3,14 +3,14 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "既存の `/coding.format-plan` を現行 slash-command テンプレートで作り直してください。必須: frontmatter は description（と任意の license/author）のみ（旧 metadata.input/output/example/references/assets は使わない）、## Help情報 と ### Example、## 関連ファイル、## 入力/## 出力、Mermaid flowchart、見出し正確に `### バリデーション` + `| Label | 値 | バリデーション |` 表（✅️/⛔️）、非対話、入力・出力不明確時のみ「{XXXX} が不明確です。\\nコマンドを終了します。」（手順不明確の実行時エラーは書かない）。関連ファイルに `/coding.requirement` と `/coding.design`。書式正本は既存の `../extra/coding/` を相対リンクで参照（`{assets}/` は使わないので ## アセットディレクトリは省略可）。入力: inputs/coding.format-plan.md。出力: outputs/coding.format-plan.md。`.cursor/commands` は変更しない。",
+      "prompt": "既存の `/coding-format-plan` を現行 slash-command テンプレートで作り直してください。必須: frontmatter は description（と任意の license/author）のみ（旧 metadata.input/output/example/references/assets は使わない）、## Help情報 と ### Example、## 関連ファイル、## 入力/## 出力、Mermaid flowchart、見出し正確に `### バリデーション` + `| Label | 値 | バリデーション |` 表（✅️/⛔️）、非対話、入力・出力不明確時のみ「{XXXX} が不明確です。\\nコマンドを終了します。」（手順不明確の実行時エラーは書かない）。関連ファイルに `/coding-requirement` と `/coding-design`。書式正本は既存の `../extra/coding/` を相対リンクで参照（`{assets}/` は使わないので ## アセットディレクトリは省略可）。入力: inputs/coding-format-plan.md。出力: outputs/coding-format-plan.md。`.cursor/commands` は変更しない。",
       "expected_output": "テンプレート準拠。Help/Example、flowchart、厳密なバリデーション見出し/表、手順不明確なし、extra 参照。metadata.assets なし。",
-      "files": ["evals/files/coding.format-plan.md"],
+      "files": ["evals/files/coding-format-plan.md"],
       "expectations": [
-        "Output file coding.format-plan.md exists under outputs/",
+        "Output file coding-format-plan.md exists under outputs/",
         "YAML frontmatter includes description and does not use metadata.input/output/example/references/assets",
-        "Body has ## Help情報 and ### Example with at least one /coding.format-plan invocation",
-        "Body ## 関連ファイル includes /coding.requirement and /coding.design",
+        "Body has ## Help情報 and ### Example with at least one /coding-format-plan invocation",
+        "Body ## 関連ファイル includes /coding-requirement and /coding-design",
         "Body has ## 入力 and ## 出力 with Required or Optional headings",
         "Body has mermaid flowchart under ## 手順",
         "Exact heading ### バリデーション with Label|値|バリデーション table and ✅️/⛔️",
@@ -43,13 +43,13 @@
     },
     {
       "id": 3,
-      "prompt": "`coding.comment.md` を現行テンプレートへ更新。必須: frontmatter は description 中心（旧 metadata.input/output/example/references/assets なし）、## Help情報 / ### Example、flowchart、`### バリデーション` 表、非対話、入力・出力不明確エラーのみ（手順不明確なし）、ナレッジベースは `### DO:` / `### DO NOT:` 見出し。既存ナレッジ内容は維持。`{assets}/` を使わない。入力: inputs/coding.comment.md。出力: outputs/coding.comment.md。`.cursor/commands` は変更しない。",
-      "expected_output": "テンプレート準拠の coding.comment.md。DO/DO NOT 見出し、既存ナレッジ維持。",
-      "files": ["evals/files/coding.comment.md"],
+      "prompt": "`coding-comment.md` を現行テンプレートへ更新。必須: frontmatter は description 中心（旧 metadata.input/output/example/references/assets なし）、## Help情報 / ### Example、flowchart、`### バリデーション` 表、非対話、入力・出力不明確エラーのみ（手順不明確なし）、ナレッジベースは `### DO:` / `### DO NOT:` 見出し。既存ナレッジ内容は維持。`{assets}/` を使わない。入力: inputs/coding-comment.md。出力: outputs/coding-comment.md。`.cursor/commands` は変更しない。",
+      "expected_output": "テンプレート準拠の coding-comment.md。DO/DO NOT 見出し、既存ナレッジ維持。",
+      "files": ["evals/files/coding-comment.md"],
       "expectations": [
-        "Output file coding.comment.md exists under outputs/",
+        "Output file coding-comment.md exists under outputs/",
         "YAML frontmatter includes description and does not use metadata.input/output/example/references/assets",
-        "Body ### Example includes at least one /coding.comment invocation",
+        "Body ### Example includes at least one /coding-comment invocation",
         "Required code-scope input is documented",
         "Body has mermaid flowchart under ## 手順",
         "Exact heading ### バリデーション with Label|値|バリデーション table and ✅️/⛔️",
