@@ -37,11 +37,11 @@ Plan モード開始前に、本コマンドの内容を遵守して AI Agent �
 ## 関連ファイル
 
 * `{assets}/plan/plan-mode.md`
-* `engineer-software-requirement`
-* `engineer-software-design`
-* `agent-job-description`
-* `/coding-assistant.plan-reviewer`
-* `/coding-assistant.requirement-reviewer`
+* `xm3-software-requirement`
+* `xm3-software-design`
+* `xm3-assistant-agent-job-description`
+* `/xm3-assistant --agent plan-reviewer`
+* `/xm3-assistant --agent requirement-reviewer`
 
 ## アセットディレクトリ
 
@@ -131,20 +131,31 @@ flowchart TD
 計画主題がある場合に実施する。
 
 * 関連 SKILL を積極的に適用する
-  * 要件の整理が主なら `engineer-software-requirement`
-  * 実装方針・差分の整理が主なら `engineer-software-design`
+  * 要件の整理が主なら `xm3-software-requirement`
+  * 実装方針・差分の整理が主なら `xm3-software-design`
 * 提案粒度:
   * 既定: `シニアエンジニア` が作業可能な粒度
   * 「詳細化してほしい」「ジュニア粒度」等の明示がある場合: `ジュニアエンジニア` が作業可能なレベル以上
-* 職能定義が必要な場合は `agent-job-description` を参照する
+* 職能定義が必要な場合は `xm3-assistant-agent-job-description` を参照する
 * 提案の出力書式は `{assets}/plan/plan-mode.md` に従う
 * プロダクションコードは変更しない
 
 ### ステップ3: 必要に応じたレビュー
 
-* 必要に応じ、Sub Agent を呼び出してレビューを受ける
-  * `/coding-assistant.plan-reviewer`
-  * `/coding-assistant.requirement-reviewer`
+* 必要に応じ、次の契約でレビューを受ける
+
+  ```text
+  /xm3-assistant --agent plan-reviewer
+  ---
+  {計画レビューを受ける内容}
+  ```
+
+  ```text
+  /xm3-assistant --agent requirement-reviewer
+  ---
+  {要件レビューを受ける内容}
+  ```
+
 * レビュー結果を反映したうえで、初期化結果（および提案内容）を返す
 
 ## ガードレール

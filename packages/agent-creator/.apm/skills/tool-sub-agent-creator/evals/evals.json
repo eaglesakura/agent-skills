@@ -3,7 +3,7 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "create-test-reporter: 新規 Sub Agent coding-assistant.test-reporter をテンプレ準拠で作成（必須 SKILL あり・{assets}/ なし）",
+      "prompt": "create-test-reporter: 新規 Sub Agent example-assistant.test-reporter をテンプレ準拠で作成（必須 SKILL あり・{assets}/ なし）",
       "expected_output": "H1 がロール/職能/タスクの三段。追加コンテキストに必須一文と Required: 実在 SKILL。アセットディレクトリ節なし。author / 旧 metadata.required_skills / metadata.assets なし。",
       "files": [],
       "expectations": []

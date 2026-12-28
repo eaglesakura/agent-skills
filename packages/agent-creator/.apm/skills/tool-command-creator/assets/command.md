@@ -12,7 +12,7 @@ description: >-
   例: `実装フロー / 要件定義`
   例: `GitHub / Pull Request作成`
   例: `計画ファイル / 書式整形`
-* ファイル名（`coding.requirement.md`）や `/coding.requirement` はタイトルに使わない
+* ファイル名（`coding-requirement.md`）や `/coding-requirement` はタイトルに使わない
  -->
 
 ## Help情報
