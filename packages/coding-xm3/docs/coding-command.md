@@ -12,7 +12,7 @@
 * Context量が増えた場合、適宜 `/Summarize` で要約して良い
 * 計画ドキュメントとして出力されることで、初手からコードを変更するよりも設計上の考慮をしやすい利点がある
 * レビュー・実装・情報収集は独立 Sub Agent ではなく `/xm3-assistant --agent …` で起動する
-* `pstack` は Grok Plugin 導入済み前提。未導入時は research のフォールバックを使う
+* `pstack` は Grok Plugin 導入済み前提。未導入時はインストールを促し、`/coding-requirement` を直ちに終了する
 
 ## 利用手順
 
@@ -24,6 +24,7 @@
 * Cursor Autoモードは、一つの画面をすべて一度に実装するほどの現実的なContext量・実装能力を持たないため、 `状態設計` `UI設計` `統合`等、適宜エンジニア自身が分割することが望ましい
 * 入力理解には `/in-your-own-words` / `/sharpen`、情報収集には `/how` / `/why` / `/recall` / `/blast-radius` を `/xm3-assistant --agent research` 経由で明示起動する
 * 入力不足時のエラー終了契約は xm3 側で維持する
+* `pstack` 未導入時はインストールを促し、本コマンドを直ちに終了する
 
 利用例:
 

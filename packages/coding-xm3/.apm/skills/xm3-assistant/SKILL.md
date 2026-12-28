@@ -26,6 +26,7 @@ disable-model-invocation: true
 * `--agent` で役割を指定する
 * `---` より下の本文が Sub Agent への payload である
 * 本 SKILL が対応プロンプト、テンプレート path、必要な `pstack` 参照を解決する
+* `research` は `pstack` 導入済みが前提である。未導入ならインストールを促し、本コマンドを直ちに終了する
 * Sub Agent の model / agent は、明示指定が無い限り親 Agent を引き継ぐ（Auto）
 * `--model` または `--agent-model` があるときだけ、その指定に従う
 
@@ -121,8 +122,10 @@ flowchart TD
     Decision -->|全て ✅️| Step1["ステップ1 プロンプトとテンプレートを解決"]
     Step1 --> Step2["ステップ2 model 継承を確定"]
     Step2 --> Research{"役割が research か"}
-    Research -->|はい| Step3A["ステップ3-A pstack 明示起動またはフォールバック"]
+    Research -->|はい| Pstack{"pstack 導入済みか"}
     Research -->|いいえ| Step3B["ステップ3-B 汎用 Sub Agent を起動"]
+    Pstack -->|いいえ| AbortPstack["インストールを促して終了"]
+    Pstack -->|はい| Step3A["ステップ3-A pstack 明示起動"]
     Step3A --> Done["Sub Agent 結果を親へ返す"]
     Step3B --> Done
 ```
@@ -169,8 +172,16 @@ flowchart TD
 
 ### ステップ3-A: research
 
-* `{assets}/research.md` に従い、指定された `pstack` SKILL を明示起動する
-* `pstack` が無い場合は同ファイルのフォールバック手順を Sub Agent に渡す
+* 利用可能な SKILL 一覧で `pstack` の SKILL（例: `how` / `why` / `in-your-own-words` / `setup-pstack`）が見えるか確認する
+* 1つも見つからない場合は未導入とし、次を返して直ちに終了する。Sub Agent は起動しない
+
+```markdown
+pstack が導入されていません。
+Grok Plugin として pstack をインストールしてください。
+/xm3-assistant を終了します。
+```
+
+* 導入済みなら `{assets}/research.md` に従い、指定された `pstack` SKILL を明示起動する
 * 汎用 Sub Agent を起動し、payload と解決済み path を渡す
 
 ### ステップ3-B: 汎用 Sub Agent を起動
@@ -196,7 +207,8 @@ flowchart TD
 * `/xm3-assistant` 以外の暗黙起動をしない
 * 独立した `coding-assistant.*` Sub Agent を起動・再定義しない
 * XM3 文脈以外の一般作業へ本 SKILL を流用しない
-* `pstack` を `apm.yml` 依存として扱わない。導入済み前提で明示起動し、未導入なら research のフォールバックを使う
+* `pstack` を `apm.yml` 依存として扱わない。導入済み前提で明示起動する
+* `research` で `pstack` が未導入ならインストールを促して直ちに終了する。調査の代替手順へ進まない
 * Sub Agent の model を、明示指定が無いのに特定モデルへ固定しない
 
 ## ナレッジベース
@@ -218,3 +230,7 @@ flowchart TD
 ### DO NOT: pstack SKILL の暗黙起動に頼る
 
 * 理由: 大半が `disable-model-invocation: true` であり、明示起動しないと使われない
+
+### DO NOT: pstack 未導入時に research を代替調査で続ける
+
+* 理由: XM3 の情報収集は `pstack` 前提であり、未導入時はインストールを促して終了するためである

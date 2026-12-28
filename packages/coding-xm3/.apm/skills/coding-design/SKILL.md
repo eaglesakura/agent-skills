@@ -22,6 +22,7 @@ disable-model-invocation: true
 * 実行時は `xm3-software-design` SKILL をロードする
 * ジュニアの技能定義・提案粒度は `xm3-assistant-agent-job-description` を参照する
 * レビューは `/xm3-assistant` 経由で行う。DO NOT 監査は `software-design-audit` を維持する
+* `pstack`（Grok Plugin）が導入済みであることが前提である。未導入ならインストールを促し、本コマンドを直ちに終了する
 
 ### Example
 
@@ -141,7 +142,9 @@ disable-model-invocation: true
 
 ```mermaid
 flowchart TD
-    Start["/coding-design を実行"] --> StepV["バリデーション"]
+    Start["/coding-design を実行"] --> Pstack{"pstack 導入済みか"}
+    Pstack -->|いいえ| AbortPstack["インストールを促して終了"]
+    Pstack -->|はい| StepV["バリデーション"]
     StepV --> Decision{"全て ✅️ か"}
     Decision -->|⛔️ あり| Abort["エラー文言を出力して終了"]
     Decision -->|全て ✅️| Scope{"作業指示"}
@@ -150,6 +153,18 @@ flowchart TD
     Step1 --> Step2
     Step2 --> Step3["ステップ3 詳細設計の改善"]
     Step3 --> Done["計画ファイル・指摘・詳細設計結果を返す"]
+```
+
+### 前提: pstack
+
+* 利用可能な SKILL 一覧で `pstack` の SKILL（例: `how` / `why` / `architect` / `setup-pstack`）が見えるか確認する
+* 1つも見つからない場合は未導入とする
+* 未導入なら次を返して直ちに終了する。計画ファイルの更新・research 起動は行わない
+
+```markdown
+pstack が導入されていません。
+Grok Plugin として pstack をインストールしてください。
+/coding-design を終了します。
 ```
 
 ### バリデーション
@@ -191,7 +206,6 @@ flowchart TD
 
 * 既存の計画ファイルの内容（特に要件）を確認する
 * `/xm3-assistant --agent research` で `/how` `/why` `/architect` を明示起動し、既存パターン調査と型・モジュール構造の先行設計材料を集める
-* `pstack` 未導入時は research のフォールバックを使う
 * `xm3-software-design` SKILL をロードする
 * `{assets}/design.md` を `workspace-resolve-agent-assets` で解決してからロードする
 * `xm3-assistant-agent-job-description` 等からジュニアエンジニアの技能定義と提案粒度を確定する
@@ -259,6 +273,7 @@ flowchart TD
 ## ガードレール
 
 * `/coding-design` 以外で起動しない
+* `pstack` 未導入時はインストールを促して直ちに終了する。調査の代替手順へ進まない
 * ユーザーと対話して入力を補完しない。確認質問・選択肢提示・追加情報の依頼を行わない
 * 入力・出力が不明確な場合は次の形式のみを返して終了する
 
@@ -286,6 +301,10 @@ flowchart TD
 
 * 複数レビュアー一致・具体性不足は必ず反映する
 * 保留にした指摘は成果物上で曖昧に消さない
+
+### DO NOT: pstack 未導入のまま詳細設計を続ける
+
+* 理由: 本コマンドは `pstack` 前提であり、未導入時の代替調査では提案精度の契約を満たせないためである
 
 ### DO NOT: 要件が不足したまま詳細設計を進める
 

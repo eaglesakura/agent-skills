@@ -4,7 +4,7 @@ description: |
   Coding-Commands（要件→詳細設計→実施）と関連 SKILL / 共有アセット。
   plan.init・コメント適正化も含む。
   agentic-workspace（markdown-search / workspace-agent-temporary 等）に依存する。
-  提案精度向上のため pstack（Grok Plugin）導入を前提とする。未導入時はフォールバックする。
+  提案精度向上のため pstack（Grok Plugin）導入を前提とする。未導入時はインストールを促して終了する。
 author: "@eaglesakura"
 license: MIT
 type: hybrid

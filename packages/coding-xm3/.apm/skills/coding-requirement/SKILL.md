@@ -21,6 +21,7 @@ disable-model-invocation: true
 * 出力フォーマットの正本は `{assets}/requirements.md` である
 * 実行時は `xm3-software-requirement` SKILL をロードする
 * レビューは `/xm3-assistant --agent requirement-reviewer` で行う
+* `pstack`（Grok Plugin）が導入済みであることが前提である。未導入ならインストールを促し、本コマンドを直ちに終了する
 
 ### Example
 
@@ -160,7 +161,9 @@ disable-model-invocation: true
 
 ```mermaid
 flowchart TD
-    Start["/coding-requirement を実行"] --> StepV["バリデーション"]
+    Start["/coding-requirement を実行"] --> Pstack{"pstack 導入済みか"}
+    Pstack -->|いいえ| AbortPstack["インストールを促して終了"]
+    Pstack -->|はい| StepV["バリデーション"]
     StepV --> Decision{"全て ✅️ か"}
     Decision -->|⛔️ あり| Abort["エラー文言を出力して終了"]
     Decision -->|全て ✅️| Step1["ステップ1 入力理解と要件定義"]
@@ -168,6 +171,18 @@ flowchart TD
     Step1b --> Step2["ステップ2 レビュー"]
     Step2 --> Step3["ステップ3 反映と結果提示"]
     Step3 --> Done["計画ファイル・指摘・要件定義結果を返す"]
+```
+
+### 前提: pstack
+
+* 利用可能な SKILL 一覧で `pstack` の SKILL（例: `how` / `why` / `in-your-own-words` / `setup-pstack`）が見えるか確認する
+* 1つも見つからない場合は未導入とする
+* 未導入なら次を返して直ちに終了する。要件の読み取り・計画ファイル更新・research 起動は行わない
+
+```markdown
+pstack が導入されていません。
+Grok Plugin として pstack をインストールしてください。
+/coding-requirement を終了します。
 ```
 
 ### バリデーション
@@ -207,7 +222,6 @@ flowchart TD
     ```
 
 * 入力が確定したあと、理解の解像度を上げるために `/xm3-assistant --agent research` を使い、`pstack` の `/in-your-own-words` と `/sharpen` を明示起動する
-* `pstack` が無い場合は research のフォールバックで、確定済み入力を自分の言葉で言い換える
 * `xm3-software-requirement` SKILL をロードする
 * `{assets}/requirements.md` を `workspace-resolve-agent-assets` で解決してからロードする
 * ユーザー要件と関連情報を整理し、計画ファイルへ書き出す（実装差分・詳細設計は書かない）
@@ -220,7 +234,6 @@ flowchart TD
   * `/recall` 関連する過去判断・ドキュメント
   * `/blast-radius` 影響範囲
 * `xm3-software-requirement` と協調し、収集結果を `{assets}/requirements.md` の「情報収集と整理」へ書く
-* `pstack` 未導入時は research のフォールバック結果を同じセクションへ書く
 * 収集できなかった項目は未確認として残し、推測で確定しない
 
 ### ステップ2: レビュー
@@ -251,6 +264,7 @@ flowchart TD
 ## ガードレール
 
 * `/coding-requirement` 以外で起動しない
+* `pstack` 未導入時はインストールを促して直ちに終了する。調査の代替手順へ進まない
 * ユーザーと対話してコマンド入力を補完しない。確認質問・選択肢提示・追加情報の依頼で入力を埋めない
 * 入力・出力が不明確な場合は次の形式のみを返して終了する
 
@@ -281,6 +295,10 @@ flowchart TD
 ### DO: 完了条件とテスト観点を先に固める
 
 * 何ができれば完了か、正常／異常／境界の観点を要件に含める
+
+### DO NOT: pstack 未導入のまま要件定義を続ける
+
+* 理由: 本コマンドは `pstack` 前提であり、未導入時の代替調査では提案精度の契約を満たせないためである
 
 ### DO NOT: 実装方針や具体コード差分を要件に書く
 

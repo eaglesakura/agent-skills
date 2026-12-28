@@ -5,7 +5,7 @@
 Coding-Commands（要件 → 詳細設計 → 実施）と `/xm3-assistant` ハブ、知識 SKILL、共有テンプレートである。
 `plan.init`・コメント適正化も含む。`agentic-workspace`（`markdown-search` / `workspace-agent-temporary` 等）に依存する。
 
-提案精度向上のため、`pstack` を Grok Plugin として導入済みであることを前提とする。`pstack` は `apm.yml` 依存に含めない。未導入時は `/xm3-assistant --agent research` のフォールバック手順で調査を続ける。
+提案精度向上のため、`pstack` を Grok Plugin として導入済みであることを前提とする。`pstack` は `apm.yml` 依存に含めない。未導入時はインストールを促し、`/coding-requirement` を直ちに終了する。
 
 メインの 3 ステップ（要件 → 詳細設計 → 実施）の手順は [coding-command](docs/coding-command.md) を参照する。
 
@@ -26,7 +26,7 @@ dependencies:
 
 * Grok Plugin として `pstack` を導入する
 * 対象 SKILL の多くは `disable-model-invocation: true` のため、`/xm3-assistant` 経由で明示起動する
-* 未導入でも Coding-Commands は動作する。情報収集は research のフォールバックに落ちる
+* 未導入ならインストールを促し、`/coding-requirement` を直ちに終了する。調査の代替手順では続けない
 
 ## ユースケース
 
@@ -142,6 +142,7 @@ flowchart TD
 * Coding-Commands のステップ 2 である（`/coding-requirement` → `/coding-design` → `/coding-execute`）。
 * 要件を踏まえアーキテクチャを確認し、ジュニアエンジニアが実装可能な粒度の詳細設計を計画ファイルへ反映する。
 * 出力フォーマットは `{assets}/design.md` に準ずる。
+* `pstack` 未導入時はインストールを促し、本コマンドを直ちに終了する。
 
 ```text
 /coding-design
@@ -151,6 +152,7 @@ flowchart TD
 
 * Coding-Commands のステップ 3 である。事前に構築された計画に基づき実装を反映する。
 * `/xm3-assistant --agent junior-engineer` 等へテンプレートに沿った指示を渡す。
+* `pstack` 未導入時はインストールを促し、本コマンドを直ちに終了する。
 
 ```text
 /coding-execute
@@ -169,6 +171,7 @@ flowchart TD
 
 * `/loop /coding-loop` 形式でのみ起動する。
 * 要件定義済み計画に対し、詳細設計〜実装を完了条件まで自律反復する。
+* `pstack` 未導入時はインストールを促し、本コマンドを直ちに終了する。
 
 ```text
 /loop /coding-loop .ai-agent/plan/login-home.md
@@ -179,6 +182,7 @@ flowchart TD
 * Coding-Commands の起点である。
 * 要件の初期案から実装計画を `.ai-agent/plan/{計画名}.md` に保存する。出力フォーマットは `{assets}/requirements.md` に準ずる。
 * `pstack` ベースの情報収集・整理ブロックを含む。
+* `pstack` 未導入時はインストールを促し、本コマンドを直ちに終了する。
 
 ```text
 /coding-requirement
@@ -202,6 +206,7 @@ flowchart TD
 
 * `--agent` の許可値: `requirement-reviewer` / `software-design-reviewer` / `software-design-audit` / `plan-reviewer` / `senior-engineer` / `junior-engineer` / `research`
 * model / agent は既定で親を引き継ぐ。明示指定があるときだけそれに従う。
+* `research` で `pstack` が未導入ならインストールを促し、本コマンドを直ちに終了する。
 
 ### xm3-assistant-agent-job-description
 

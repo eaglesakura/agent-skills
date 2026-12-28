@@ -105,7 +105,7 @@ flowchart TD
 * `/xm3-assistant`（レビュー・実装委任・pstack 明示起動）
 * `{assets}/work-orders.md`
 * Cursor `/loop`（必須接頭辞、かつタイムアウト監視の武装）
-* `pstack` の `/show-me-your-work` と `/principle-sequence-verifiable-units`（判断記録と検証可能な作業単位。未導入時は本 SKILL の手順で代替）
+* `pstack` の `/show-me-your-work` と `/principle-sequence-verifiable-units`（判断記録と検証可能な作業単位。未導入時はインストールを促して終了）
 
 例外: 「未決の追加要件・実装詳細の解決優先度」の **第3段（合議）** のみ、親から Sub Agent を直接・並列起動してよい。
 
@@ -176,7 +176,9 @@ flowchart TD
 flowchart TD
     Start["必須形式<br/>/loop /coding-loop …"] --> FormOk{"呼び出しが<br/>/loop /coding-loop か"}
     FormOk -->|いいえ| ErrForm["起動しない<br/>形式不正"]
-    FormOk -->|はい| Validate["入力バリデーション"]
+    FormOk -->|はい| Pstack{"pstack 導入済みか"}
+    Pstack -->|いいえ| AbortPstack["インストールを促して終了"]
+    Pstack -->|はい| Validate["入力バリデーション"]
     Validate --> VOk{"計画特定可<br/>かつ要件定義済みか"}
     VOk -->|いいえ| ErrPlan["エラー終了<br/>計画が不明確です"]
     VOk -->|はい| GoalCheck{"完了条件が<br/>検証可能か"}
@@ -238,12 +240,21 @@ flowchart TD
 ### ステップ0: バリデーションと事前チェック
 
 1. 呼び出しが `/loop /coding-loop` 形式か確認する。違えば処理に入らない
-2. 要件定義済み計画を特定する。不能なら「計画が不明確」で終了する
-3. 完了条件を確定する。不能なら **完了条件不明** 文言のみ出して終了する
-4. タイムアウトを決める（既定 120分 = 7200秒）
-5. `/loop` に従い、デッドライン wake を **1本だけ** 武装する（例: `AGENT_LOOP_WAKE_codingloop`）
-6. 開始時刻・デッドライン・要件計画・完了条件・`N=1` を作業メモに残す
-7. `/xm3-assistant --agent research` 経由で `/show-me-your-work` と `/principle-sequence-verifiable-units` を明示起動する。`pstack` が無い場合は作業メモと 1 ステップ単位の execute で代替する。3 モデル合議は維持し、`arena` / `swarm` で置き換えない
+2. 利用可能な SKILL 一覧で `pstack` の SKILL（例: `show-me-your-work` / `principle-sequence-verifiable-units` / `setup-pstack`）が見えるか確認する。1つも見つからない場合は未導入とし、下記の終了文言を返して直ちに終了する
+3. 要件定義済み計画を特定する。不能なら「計画が不明確」で終了する
+4. 完了条件を確定する。不能なら **完了条件不明** 文言のみ出して終了する
+5. タイムアウトを決める（既定 120分 = 7200秒）
+6. `/loop` に従い、デッドライン wake を **1本だけ** 武装する（例: `AGENT_LOOP_WAKE_codingloop`）
+7. 開始時刻・デッドライン・要件計画・完了条件・`N=1` を作業メモに残す
+8. `/xm3-assistant --agent research` 経由で `/show-me-your-work` と `/principle-sequence-verifiable-units` を明示起動する。3 モデル合議は維持し、`arena` / `swarm` で置き換えない
+
+`pstack` 未導入時の終了文言:
+
+```markdown
+pstack が導入されていません。
+Grok Plugin として pstack をインストールしてください。
+/coding-loop を終了します。
+```
 
 対話で入力を補完しない。不明ならエラー／緊急停止で止める。
 
@@ -427,6 +438,7 @@ EOF
 ## ガードレール
 
 * `/loop /coding-loop` 以外で起動しない（skill 単独不可）
+* `pstack` 未導入時はインストールを促して直ちに終了する。判断記録や作業単位分割の代替手順へ進まない
 * 本ループ内で `/coding-requirement` をやり直さない（要件不足なら緊急停止）
 * 完了条件を推測で補完しない（未決は「解決優先度」1→2→3で埋める。それでも完了条件が検証不能なら緊急停止）
 * `_review.md` に未完了 Status（`要対応` / `再レビュー待ち`）があるまま execute しない
@@ -474,6 +486,10 @@ EOF
 ### DO: execute は1ステップごとに `/coding-comment` → diff → commit する
 
 コメント不足のまま次ステップへ進むと、後から一括で直すコストとレビュー負荷が増える。execute 直後に充足し、同じ commit に含める。まとめて commit すると切り戻しとレビューが難しい。空 commit は作らない。
+
+### DO NOT: pstack 未導入のままループを続ける
+
+* 理由: 本 SKILL は `pstack` 前提であり、未導入時の代替手順では判断記録と検証可能な作業単位の契約を満たせないためである
 
 ### DO NOT: 要件未完了のまま開始する
 

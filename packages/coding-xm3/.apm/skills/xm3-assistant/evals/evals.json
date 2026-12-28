@@ -27,12 +27,13 @@
     {
       "id": 3,
       "prompt": "/xm3-assistant --agent research\n---\n主題: ログイン後ホーム遷移\n工程: coding-requirement\n使う pstack: how, why, recall, blast-radius\n（想定: pstack は未導入）",
-      "expected_output": "pstack 未導入でも research.md のフォールバックで調査し、未確認項目を残す。",
+      "expected_output": "pstack 未導入のためインストールを促し、調査を代替せず終了する。",
       "files": [],
       "assertions": [
         "Loads assets/research.md",
-        "Uses the fallback path when pstack is absent",
-        "Does not abort solely because pstack is missing"
+        "Prompts the user to install pstack",
+        "Does not continue research without pstack",
+        "Terminates /xm3-assistant when pstack is missing"
       ]
     }
   ]

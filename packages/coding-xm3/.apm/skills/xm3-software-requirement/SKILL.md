@@ -42,7 +42,7 @@ description: 要件定義に特化し、未定義・暗黙要件を明文化し�
 
 * `/coding-requirement` 配下では、同コマンドの情報収集ブロックと協調する
 * 収集した事実・経緯・影響範囲を要件の根拠として使い、推測で埋めない
-* `pstack` が使える場合は `/xm3-assistant --agent research` 経由の収集結果を優先する
+* `/xm3-assistant --agent research` 経由の `pstack` 収集結果を使う。`pstack` 未導入なら要件定義を続けない
 
 ### ステップ3. 要件整理
 

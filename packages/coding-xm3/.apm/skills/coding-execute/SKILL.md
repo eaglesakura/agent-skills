@@ -21,6 +21,7 @@ disable-model-invocation: true
 * 作業指示テンプレート正本は `{assets}/work-orders.md` である
 * 実装委任は `/xm3-assistant --agent junior-engineer` および `--agent senior-engineer` で行う
 * 本コマンド実行により、要件定義モード・詳細設計モードのハーネスは解除され、実コードの修正を行う
+* `pstack`（Grok Plugin）が導入済みであることが前提である。未導入ならインストールを促し、本コマンドを直ちに終了する
 
 ### Example
 
@@ -125,7 +126,9 @@ disable-model-invocation: true
 
 ```mermaid
 flowchart TD
-    Start["/coding-execute を実行"] --> StepV["バリデーション"]
+    Start["/coding-execute を実行"] --> Pstack{"pstack 導入済みか"}
+    Pstack -->|いいえ| AbortPstack["インストールを促して終了"]
+    Pstack -->|はい| StepV["バリデーション"]
     StepV --> Decision{"全て ✅️ か"}
     Decision -->|⛔️ あり| Abort["エラー文言を出力して終了"]
     Decision -->|全て ✅️| Step1["ステップ1 準備"]
@@ -136,6 +139,18 @@ flowchart TD
     Step2A --> Step2B
     Step2B --> Step3["ステップ3 品質フォローアップ"]
     Step3 --> Done["実装差分・計画・サマリを返す"]
+```
+
+### 前提: pstack
+
+* 利用可能な SKILL 一覧で `pstack` の SKILL（例: `principle-prove-it-works` / `tdd` / `setup-pstack`）が見えるか確認する
+* 1つも見つからない場合は未導入とする
+* 未導入なら次を返して直ちに終了する。実装・計画ファイル更新は行わない
+
+```markdown
+pstack が導入されていません。
+Grok Plugin として pstack をインストールしてください。
+/coding-execute を終了します。
 ```
 
 ### バリデーション
@@ -208,13 +223,13 @@ flowchart TD
   * コメント方針は `/coding-comment` も適宜参照する
 * 完了判定は `/principle-prove-it-works` を `/xm3-assistant --agent research` 経由で明示起動し、動作証拠で行う
 * `/tdd` は入力で明示されたときだけ使う
-* `pstack` 未導入時は Formatter / Analyzer / 計画のチェックリストとテスト結果で完了判定する
 * 実施内容に基づき、計画ファイルのチェックリストを更新する
 * 「実行結果サマリ」の形式で最終結果を返す
 
 ## ガードレール
 
 * `/coding-execute` 以外で起動しない
+* `pstack` 未導入時はインストールを促して直ちに終了する。完了判定の代替手順へ進まない
 * ユーザーと対話して入力を補完しない。確認質問・選択肢提示・追加情報の依頼を行わない
 * 入力または出力が不明確な場合は次の形式のみを返して終了する
 
@@ -245,6 +260,10 @@ flowchart TD
 ### DO: 完了は動作証拠で判定する
 
 * 「書いた」ではなく、実行・テスト・Analyzer の結果で閉じる
+
+### DO NOT: pstack 未導入のまま実装を続ける
+
+* 理由: 本コマンドは `pstack` 前提であり、未導入時の代替判定では完了条件の契約を満たせないためである
 
 ### DO NOT: 詳細設計モードのまま実装を始める
 
