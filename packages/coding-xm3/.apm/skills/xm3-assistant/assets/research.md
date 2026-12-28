@@ -35,7 +35,7 @@
 * 自律ループ: `/show-me-your-work`、`/principle-sequence-verifiable-units`
 
 `/coding-comment` では `no-comments` を使わない（目的がコメント充足と相反する）。
-`/coding-loop` の未決解消は xm3 固有の 3 モデル合議を維持し、`arena` / `swarm` で置き換えない。
+`/coding-loop` の未決解消は xm3 固有の親モデル継承の 3 体合議を維持し、`arena` / `swarm` で置き換えない。
 
 ### pstack が未導入の場合
 

@@ -156,7 +156,7 @@ sequenceDiagram
 * 手順の正本は SKILL [`coding-loop`](../.apm/skills/coding-loop/SKILL.md)
 * 各外側ループで計画を `{要件名}_{N}.md` に分割する
 * 判断記録と作業単位分割には `/show-me-your-work` / `/principle-sequence-verifiable-units` を使う
-* 未決解消の 3 モデル合議は xm3 固有として維持し、`arena` / `swarm` で置き換えない
+* 未決解消の親モデル継承の 3 体合議は xm3 固有として維持し、`arena` / `swarm` で置き換えない
 
 利用例:
 
