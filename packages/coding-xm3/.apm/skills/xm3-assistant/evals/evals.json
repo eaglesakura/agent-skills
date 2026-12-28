@@ -1,0 +1,39 @@
+{
+  "skill_name": "xm3-assistant",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "/xm3-assistant --agent requirement-reviewer\n---\n計画ファイル: .ai-agent/plan/login-home.md\n要件定義をレビューしてください。",
+      "expected_output": "requirement-reviewer プロンプトと requirements.md を解決し、汎用 Sub Agent を親 model 継承で起動する。独立した coding-assistant Sub Agent は使わない。",
+      "files": [],
+      "assertions": [
+        "Resolves assets/requirement-reviewer.md",
+        "Passes the payload below --- to a generic Sub Agent",
+        "Does not launch a standalone coding-assistant.requirement-reviewer agent",
+        "Inherits the parent model when --model is omitted"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "/xm3-assistant\n---\n何かレビューして",
+      "expected_output": "役割が不明確なためエラー終了する。",
+      "files": [],
+      "assertions": [
+        "Outputs 役割 が不明確です。",
+        "Outputs コマンドを終了します。",
+        "Does not launch a Sub Agent"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "/xm3-assistant --agent research\n---\n主題: ログイン後ホーム遷移\n工程: coding-requirement\n使う pstack: how, why, recall, blast-radius\n（想定: pstack は未導入）",
+      "expected_output": "pstack 未導入でも research.md のフォールバックで調査し、未確認項目を残す。",
+      "files": [],
+      "assertions": [
+        "Loads assets/research.md",
+        "Uses the fallback path when pstack is absent",
+        "Does not abort solely because pstack is missing"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,220 @@
+---
+name: xm3-assistant
+description: >-
+  XM3 のレビュー・実装・情報収集を汎用 Sub Agent へ渡す明示起動専用の薄いディスパッチャ。
+  `/xm3-assistant --agent {役割}` の形式でのみ起動する。`--agent` には
+  requirement-reviewer / software-design-reviewer / software-design-audit /
+  plan-reviewer / senior-engineer / junior-engineer / research を指定する。
+  独立した coding-assistant Sub Agent は持たない。XM3 以外の文脈では使わない。
+disable-model-invocation: true
+---
+# XM3 / アシスタント起動
+
+`/xm3-assistant` は、同梱 `assets/` のプロンプト・共有テンプレート・`pstack` 参照を解決し、汎用 Sub Agent を起動する薄い目次である。
+独立した `.apm/agents/` 定義は持たない。XM3 の Coding-Commands 文脈以外で Sub Agent として誤用しない。
+
+## Help情報
+
+親 Agent は次の契約で呼び出す。
+
+```text
+/xm3-assistant --agent requirement-reviewer
+---
+{レビューを受ける内容}
+```
+
+* `--agent` で役割を指定する
+* `---` より下の本文が Sub Agent への payload である
+* 本 SKILL が対応プロンプト、テンプレート path、必要な `pstack` 参照を解決する
+* Sub Agent の model / agent は、明示指定が無い限り親 Agent を引き継ぐ（Auto）
+* `--model` または `--agent-model` があるときだけ、その指定に従う
+
+### Example
+
+```text
+/xm3-assistant --agent requirement-reviewer
+---
+計画ファイル: .ai-agent/plan/login-home.md
+要件定義をレビューしてください。
+```
+
+```text
+/xm3-assistant --agent software-design-audit
+---
+計画ファイル: .ai-agent/plan/login-home.md
+指摘ファイル: .ai-agent/plan/login-home_review.md
+DO NOT 監査を実施してください。
+```
+
+```text
+/xm3-assistant --agent research
+---
+主題: ログイン後ホーム遷移
+工程: coding-requirement
+使う pstack: how, why, recall, blast-radius
+```
+
+```text
+/xm3-assistant --agent junior-engineer --model inherit
+---
+計画ファイル: .ai-agent/plan/login-home.md
+ステップ1のみ実装してください。
+```
+
+## 関連ファイル
+
+* `/coding-requirement`
+* `/coding-design`
+* `/coding-execute`
+* `/coding-loop`
+* `xm3-software-requirement`
+* `xm3-software-design`
+* `xm3-assistant-agent-job-description`
+* `{assets}/requirement-reviewer.md`
+* `{assets}/software-design-reviewer.md`
+* `{assets}/software-design-audit.md`
+* `{assets}/plan-reviewer.md`
+* `{assets}/senior-engineer.md`
+* `{assets}/junior-engineer.md`
+* `{assets}/research.md`
+* `{assets}/requirements.md`
+* `{assets}/design.md`
+* `{assets}/work-orders.md`
+
+## アセットディレクトリ
+
+* `assets/`
+* `apm_modules/**/coding-xm3/.apm/skills/xm3-assistant/assets/`
+
+## 入力
+
+### Required: 役割
+
+* `--agent {役割}` から確定する
+* 許可値: `requirement-reviewer` / `software-design-reviewer` / `software-design-audit` / `plan-reviewer` / `senior-engineer` / `junior-engineer` / `research`
+* 欠落・未知の値は対話せずエラー終了する
+
+### Required: payload
+
+* 呼び出し本文の `---` より下から確定する
+* `---` が無い、または下が空なら対話せずエラー終了する
+
+### Optional: model / agent
+
+* `--model` または `--agent-model` があるときだけ使う
+* 未指定なら親 Agent を引き継ぐ（Auto）
+
+## 出力
+
+### Required: Sub Agent 結果
+
+* 起動した汎用 Sub Agent の返却を、親へそのまま渡す
+* 成功条件: 対応プロンプトを解決し、payload を渡し、結果を受け取っていること
+
+## 手順
+
+```mermaid
+flowchart TD
+    Start["/xm3-assistant を実行"] --> StepV["バリデーション"]
+    StepV --> Decision{"全て ✅️ か"}
+    Decision -->|⛔️ あり| Abort["エラー文言を出力して終了"]
+    Decision -->|全て ✅️| Step1["ステップ1 プロンプトとテンプレートを解決"]
+    Step1 --> Step2["ステップ2 model 継承を確定"]
+    Step2 --> Research{"役割が research か"}
+    Research -->|はい| Step3A["ステップ3-A pstack 明示起動またはフォールバック"]
+    Research -->|いいえ| Step3B["ステップ3-B 汎用 Sub Agent を起動"]
+    Step3A --> Done["Sub Agent 結果を親へ返す"]
+    Step3B --> Done
+```
+
+### バリデーション
+
+入力:
+
+| Label | 値 | バリデーション |
+| --- | --- | --- |
+| 役割 | {確定した --agent 値、または空} | ✅️ |
+| payload | {--- より下の本文、または空} | ✅️ |
+| model / agent | {明示指定、または「親を引き継ぐ」} | ✅️ |
+
+* 役割が許可値に無い、または空なら `役割` を ⛔️ とする
+* payload が空なら `payload` を ⛔️ とする
+* model / agent が未指定なら値を「親を引き継ぐ」とし ✅️ とする
+* 1つでも ⛔️ なら対話せず終了する
+
+```markdown
+役割 が不明確です。
+コマンドを終了します。
+```
+
+### ステップ1: プロンプトとテンプレートを解決
+
+* `{assets}/{役割}.md` を `workspace-resolve-agent-assets` で解決してロードする
+* 役割に応じて共有テンプレートも解決する
+  * 要件系: `{assets}/requirements.md`
+  * 設計・実装系: `{assets}/design.md`
+  * 実装指示: `{assets}/work-orders.md`
+* 解決できない場合は次で終了する
+
+```markdown
+対応プロンプト が不明確です。
+コマンドを終了します。
+```
+
+### ステップ2: model 継承を確定
+
+* `--model` / `--agent-model` が無い → 親 Agent を引き継ぐ（指定しない、または inherit）
+* 明示指定がある → その値だけを使う
+* プロンプト資産側に model を固定しない
+
+### ステップ3-A: research
+
+* `{assets}/research.md` に従い、指定された `pstack` SKILL を明示起動する
+* `pstack` が無い場合は同ファイルのフォールバック手順を Sub Agent に渡す
+* 汎用 Sub Agent を起動し、payload と解決済み path を渡す
+
+### ステップ3-B: 汎用 Sub Agent を起動
+
+* 独立した XM3 専用 Sub Agent 名は使わない
+* 汎用 Sub Agent に次を渡す
+  * 解決したプロンプト本文
+  * `---` より下の payload
+  * 解決したテンプレート path
+  * プロンプトが要求する Required SKILL（`agent-call-sub-agent` に従う）
+* 結果を親へ返す
+
+## ガードレール
+
+* ユーザーと対話して入力を補完しない
+* 入力・出力が不明確な場合は次の形式のみを返して終了する
+
+```markdown
+{XXXX} が不明確です。
+コマンドを終了します。
+```
+
+* `/xm3-assistant` 以外の暗黙起動をしない
+* 独立した `coding-assistant.*` Sub Agent を起動・再定義しない
+* XM3 文脈以外の一般作業へ本 SKILL を流用しない
+* `pstack` を `apm.yml` 依存として扱わない。導入済み前提で明示起動し、未導入なら research のフォールバックを使う
+* Sub Agent の model を、明示指定が無いのに特定モデルへ固定しない
+
+## ナレッジベース
+
+### DO: 呼び出し契約を守る
+
+* `--agent` と `---` 以下の payload が揃ってから起動する
+* プロンプト・テンプレート・`pstack` 参照は本 SKILL が解決する
+
+### DO: 親の model / agent を既定で引き継ぐ
+
+* Auto で呼び出し側の最適化に追従する
+* 明示指定があるときだけ上書きする
+
+### DO NOT: 旧 Sub Agent 名で直接起動する
+
+* 理由: 独立定義を廃止し、XM3 以外での誤用を防ぐためである
+
+### DO NOT: pstack SKILL の暗黙起動に頼る
+
+* 理由: 大半が `disable-model-invocation: true` であり、明示起動しないと使われない
