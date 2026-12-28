@@ -1,45 +1,45 @@
 ---
-license: MIT License
+name: coding-comment
 description: >-
-  指定範囲のコードコメント粒度をプロジェクト方針に合わせて適正化する。
-  引数・選択範囲・開いているファイル等から対象スコープを渡す。
-  既定はコメントの追加・更新のみ（削除しない）。
-metadata:
-  author: '@eaglesakura'
+  指定範囲のコードコメント粒度をプロジェクト方針に合わせて適正化する明示起動専用 SKILL。
+  `/coding-comment` でのみ起動する。引数・選択範囲・開いているファイル等から対象スコープを渡す。
+  既定はコメントの追加・更新のみ（削除しない）。`no-comments` は使わない。
+disable-model-invocation: true
 ---
-
 # 実装フロー / コメント粒度の適正化
 
 ## Help情報
 
 指定範囲のコードコメントの粒度を、プロジェクト方針に合わせて適正化する。
-`/coding.execute` の品質フォローアップ等から参照される補助コマンドである。
+`/coding-execute` の品質フォローアップ等から参照される補助 SKILL である。
 
 対象言語のコーディング規約 SKILL（ワークスペースに導入済みのもの）と、
 各規約が指すコメント参照ドキュメントを適用したうえで、コメントの追加・更新を行う。
 
+`pstack` の `no-comments` はコメントを減らす目的であり、本 SKILL の目的と相反するため使わない。
+
 ### Example
 
 ```text
-/coding.comment path/to/user_service.go
+/coding-comment path/to/user_service.go
 ```
 
 ```text
-/coding.comment path/to/preference_key.dart の PreferenceKey
+/coding-comment path/to/preference_key.dart の PreferenceKey
 ```
 
 ```text
-/coding.comment 選択中の FetchUser 関数
+/coding-comment 選択中の FetchUser 関数
 ```
 
 ```text
-/coding.comment path/to/user_service.go を追加のみでコメント適正化
+/coding-comment path/to/user_service.go を追加のみでコメント適正化
 ```
 
 ## 関連ファイル
 
-* `/coding.*`
-* `/coding.execute`
+* `/coding-execute`
+* `/coding-loop`
 * 対象言語のコーディング規約 SKILL（導入済みのもの）
 
 ## 入力
@@ -48,7 +48,7 @@ metadata:
 
 コメント適正化の対象となるコード範囲。
 
-* 確定方法: スラッシュコマンド引数、エディタの選択範囲、開いているファイル、会話文脈のいずれかから、ファイルパスと範囲（ファイル全体・関数・シンボル等）を特定する
+* 確定方法: 引数、エディタの選択範囲、開いているファイル、会話文脈のいずれかから、ファイルパスと範囲（ファイル全体・関数・シンボル等）を特定する
 * 不明確時: 対話で補完せず、エラー終了する
 
 #### 対象コードのスコープ: 入力値の例
@@ -101,7 +101,7 @@ path/to/preference_key.dart の PreferenceKey
 
 ```mermaid
 flowchart TD
-    Start["/coding.comment を実行"] --> StepV["バリデーション"]
+    Start["/coding-comment を実行"] --> StepV["バリデーション"]
     StepV --> Decision{"全て ✅️ か"}
     Decision -->|⛔️ あり| Abort["エラー文言を出力して終了"]
     Decision -->|全て ✅️| Step1["ステップ1 規約SKILLのロード"]
@@ -143,7 +143,7 @@ flowchart TD
 
 ### ステップ2: コメント粒度の改善
 
-* ロードした規約と、本コマンドのナレッジベースに従い、対象スコープのコメントを適正化する
+* ロードした規約と、本 SKILL のナレッジベースに従い、対象スコープのコメントを適正化する
 * コメント操作方針が `追加・更新のみ`（既定）または `追加のみ` の場合:
   * 不足しているドキュメントコメント・インラインコメントを追加する
   * `追加・更新のみ` のときは、実態と乖離したコメントを更新する
@@ -159,6 +159,7 @@ flowchart TD
 
 ## ガードレール
 
+* `/coding-comment` 以外で起動しない
 * ユーザーと対話しない（確認質問・選択肢提示・追加情報の依頼を行わない）
 * 入力・出力が不明確な場合はエラー終了する
 * エラー時は次の形式のみを返し、処理を止める:
@@ -172,6 +173,7 @@ flowchart TD
 * コメント以外のリファクタ（命名変更、処理の書き換え、フォーマット以外の構造変更）を行わない
 * 既定のコメント操作方針では、既存コメントの削除を行わない（追加・更新のみ）
 * 自動生成コード（例: `*.freezed.dart` / `*.gen.dart` / `*.g.dart`）へのコメント更新は行わない
+* `no-comments` を呼び出さない
 
 ## ナレッジベース
 

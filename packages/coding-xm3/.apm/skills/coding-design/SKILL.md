@@ -1,13 +1,11 @@
 ---
-license: MIT License
+name: coding-design
 description: >-
-  既存の計画ファイル（`.ai-agent/plan/*.md`）を詳細設計し、ジュニアエンジニアが実装可能な粒度へ更新する。
-  Coding-Commands のステップ2。対象の計画ファイルを引数または文脈から渡す。
-  レビューのみの場合はその旨を添える。計画は新規作成せず上書きする。
-metadata:
-  author: '@eaglesakura'
+  既存の計画ファイル（`.ai-agent/plan/*.md`）を詳細設計し、ジュニアエンジニアが実装可能な粒度へ更新する明示起動専用 SKILL。
+  Coding-Commands のステップ2。`/coding-design` でのみ起動する。
+  対象の計画ファイルを引数または文脈から渡す。レビューのみの場合はその旨を添える。計画は新規作成せず上書きする。
+disable-model-invocation: true
 ---
-
 # 実装フロー / 詳細設計
 
 ## Help情報
@@ -16,46 +14,47 @@ metadata:
 本コマンドにおける詳細設計とは、**ジュニアエンジニアが実装可能なレベルでの具体的な実装を文書化すること**である。
 
 * Coding-Commands のステップ2である
-  1. `/coding.requirement`
-  2. `/coding.design`
-  3. `/coding.execute`
+  1. `/coding-requirement`
+  2. `/coding-design`
+  3. `/coding-execute`
 * 計画ファイルとは、`.ai-agent/plan/*.md` に保存された「要件定義・詳細設計・実装手順」等が記載されたファイルである
-* 出力フォーマットの正本は `{assets}/coding/design.md` である
-* 実行時は `engineer-software-design` SKILL をロードする
-* ジュニアの技能定義・提案粒度は `agent-job-description` を参照する
+* 出力フォーマットの正本は `{assets}/design.md` である
+* 実行時は `xm3-software-design` SKILL をロードする
+* ジュニアの技能定義・提案粒度は `xm3-assistant-agent-job-description` を参照する
+* レビューは `/xm3-assistant` 経由で行う。DO NOT 監査は `software-design-audit` を維持する
 
 ### Example
 
 ```text
-/coding.design
+/coding-design
 ```
 
 ```text
-/coding.design .ai-agent/plan/login-home.md
+/coding-design .ai-agent/plan/login-home.md
 ```
 
 ```text
-/coding.design .ai-agent/plan/login-home.md 実装修正を行い、再レビュー
+/coding-design .ai-agent/plan/login-home.md 実装修正を行い、再レビュー
 ```
 
 ```text
-/coding.design .ai-agent/plan/login-home.md レビューのみ
+/coding-design .ai-agent/plan/login-home.md レビューのみ
 ```
 
 ## 関連ファイル
 
-* `/coding.*`
-* `/coding.requirement`
-* `/coding.execute`
-* `/coding.format-plan`
-* `engineer-software-design`
-* `agent-job-description`
-* `{assets}/coding/design.md`
+* `/coding-requirement`
+* `/coding-execute`
+* `/coding-format-plan`
+* `/xm3-assistant`
+* `xm3-software-design`
+* `xm3-assistant-agent-job-description`
+* `{assets}/design.md`
 
 ## アセットディレクトリ
 
-* `../assets/`
-* `apm_modules/**/coding-xm3/.apm/assets/`
+* `../xm3-assistant/assets/`
+* `apm_modules/**/coding-xm3/.apm/skills/xm3-assistant/assets/`
 
 ## 入力
 
@@ -90,14 +89,14 @@ metadata:
 ### Required: 計画ファイル
 
 * 入力と同じ計画ファイルを上書き更新する
-* 書式: `{assets}/coding/design.md` に準ずる
+* 書式: `{assets}/design.md` に準ずる
 * 成功条件:
   * ジュニアエンジニアが作業可能な具体差分・ファイルツリー・実装手順が含まれている
   * プロダクションコードに差分が無いこと
 
 ### Required: レビュー指摘内容
 
-* `/coding-assistant.software-design-reviewer` 等の指摘を、推奨度付きで整理して返す
+* `/xm3-assistant` 経由の reviewer / audit の指摘を、推奨度付きで整理して返す
 
 #### レビュー指摘内容: 出力値の例
 
@@ -133,16 +132,16 @@ metadata:
 続きの指示は、全て詳細設計についての指示として解釈します。
 
 例: `計画の修正指示...`
-例: `/coding.design 実装修正を行い、再レビュー`
-例: `/coding.execute すべてのステップを実行してください`
-例: `/coding.execute ステップXまで完了させてください`
+例: `/coding-design 実装修正を行い、再レビュー`
+例: `/coding-execute すべてのステップを実行してください`
+例: `/coding-execute ステップXまで完了させてください`
 ```
 
 ## 手順
 
 ```mermaid
 flowchart TD
-    Start["/coding.design を実行"] --> StepV["バリデーション"]
+    Start["/coding-design を実行"] --> StepV["バリデーション"]
     StepV --> Decision{"全て ✅️ か"}
     Decision -->|⛔️ あり| Abort["エラー文言を出力して終了"]
     Decision -->|全て ✅️| Scope{"作業指示"}
@@ -191,9 +190,11 @@ flowchart TD
     ```
 
 * 既存の計画ファイルの内容（特に要件）を確認する
-* `engineer-software-design` SKILL をロードする
-* `{assets}/coding/design.md` を `workspace-resolve-file-path` で解決してからロードする
-* `agent-job-description` 等からジュニアエンジニアの技能定義と提案粒度を確定する
+* `/xm3-assistant --agent research` で `/how` `/why` `/architect` を明示起動し、既存パターン調査と型・モジュール構造の先行設計材料を集める
+* `pstack` 未導入時は research のフォールバックを使う
+* `xm3-software-design` SKILL をロードする
+* `{assets}/design.md` を `workspace-resolve-agent-assets` で解決してからロードする
+* `xm3-assistant-agent-job-description` 等からジュニアエンジニアの技能定義と提案粒度を確定する
 * 要件を実現するための、ジュニアが作業可能な具体的な変更差分を提案し、計画ファイルへ反映する
 * 要件が抽象的すぎて差分を書けない場合は、推測で埋めず次の形式で終了する
 
@@ -204,8 +205,8 @@ flowchart TD
 
 ### ステップ2: 実装計画のレビュー
 
-* Sub Agentによるレビュー実施
-  * `/coding-assistant.software-design-reviewer` Sub Agent を実行してレビューを受ける
+* `/xm3-assistant` によるレビュー実施
+  * `/xm3-assistant --agent software-design-reviewer` でレビューを受ける
     * セキュリティおよびコーディングの一般的アンチパターンに抵触していないか（cascade とは別枠）
     * 設計・実装観点の基準は次の **cascade** で選ぶ。上から「使える指示があるか」を判定し、**最初にヒットした 1 段だけ**を使う。下位へは降りない。1〜6 を同時に総ざらいしない
       1. プロンプトに特別な指示がある → その指示を優先してレビューする
@@ -214,8 +215,8 @@ flowchart TD
       4. （3 が無い）公式推奨パターンが特定できる → 公式推奨をもとにレビューする
       5. （4 が無い）コミュニティ推奨が特定できる → コミュニティ推奨をもとにレビューする
       6. （5 が無い）一般的なコーディングパターンでレビューする
-    * Sub Agent プロンプトには選んだ cascade 段を明示する（例: `今回の基準: プロジェクト docs`）
-  * `/coding-assistant.software-design-audit` Sub Agent を実行し、詳細設計の DO NOT 抵触を監査する
+    * payload には選んだ cascade 段を明示する（例: `今回の基準: プロジェクト docs`）
+  * `/xm3-assistant --agent software-design-audit` を実行し、詳細設計の DO NOT 抵触を監査する
 
     ```markdown
     # DO NOT 監査
@@ -225,6 +226,8 @@ flowchart TD
 
     計画ファイル: [{計画名}]({path/to/plan.md})
     ```
+
+  * 任意: `/xm3-assistant --agent research` 経由で `/interrogate` を追加の敵対的レビューとして使ってよい。既存 reviewer と DO NOT 監査は省略しない
 
 * すべてのレビュー完了を待つ
 * 指摘内容を「レビュー指摘内容」の形式で整理して出す
@@ -238,8 +241,8 @@ flowchart TD
   * 内容を判断し適切と考える指摘 → 反映する
   * DO NOT監査結果 → 反映する
   * その他は保留とする
-  * 単発実行では保留のままでよい。`/loop /coding.loop` 配下では上位の `coding.loop` が保留・未処理指摘の承認／否認を再判断する
-* `/coding-assistant.plan-reviewer` Sub Agent で、ジュニア視点の計画実現性を確認する
+  * 単発実行では保留のままでよい。`/loop /coding-loop` 配下では上位の `coding-loop` が保留・未処理指摘の承認／否認を再判断する
+* `/xm3-assistant --agent plan-reviewer` で、ジュニア視点の計画実現性を確認する
 
   ```markdown
   # 計画の実現性確認
@@ -255,6 +258,7 @@ flowchart TD
 
 ## ガードレール
 
+* `/coding-design` 以外で起動しない
 * ユーザーと対話して入力を補完しない。確認質問・選択肢提示・追加情報の依頼を行わない
 * 入力・出力が不明確な場合は次の形式のみを返して終了する
 
@@ -267,7 +271,9 @@ flowchart TD
 * 計画ファイルとレビュー関連ファイル以外を変更しない（プロダクションコード禁止）
 * 実装差分を省略せず、レビュー可能な詳細度を保つ
 * このコマンド実行以後、ユーザーが明示的にモード変更を指示するまで、発言は詳細設計への指示として扱う
-* ユーザーが明示するまで実装（`/coding.execute`）へ進まない
+* ユーザーが明示するまで実装（`/coding-execute`）へ進まない
+* DO NOT 監査を `interrogate` で置き換えない
+* 独立した `coding-assistant.*` Sub Agent を直接起動しない
 
 ## ナレッジベース
 
@@ -283,7 +289,7 @@ flowchart TD
 
 ### DO NOT: 要件が不足したまま詳細設計を進める
 
-* 理由: 差分が書けない状態で推測すると、後続の `/coding.execute` で手戻りが大きくなるためである。不足はエラー終了するか `/coding.requirement` へ戻す
+* 理由: 差分が書けない状態で推測すると、後続の `/coding-execute` で手戻りが大きくなるためである。不足はエラー終了するか `/coding-requirement` へ戻す
 
 ### DO NOT: 計画ファイル以外を更新する
 

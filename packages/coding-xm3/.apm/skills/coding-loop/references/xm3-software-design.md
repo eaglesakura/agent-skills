@@ -1,8 +1,8 @@
 # エンジニア / 詳細設計
 
-`coding.loop` の詳細設計ループ向けに同梱した設計ガイドである（`engineer-software-design` SKILL のコピー）。
+`coding-loop` の詳細設計ループ向けに同梱した設計ガイドである（`xm3-software-design` SKILL のコピー）。
 主題は **どう実装するか** を、ジュニアエンジニアが手を動かせる粒度で提案することである。
-要件の洗い出しそのものは `engineer-software-requirement` / `/coding.requirement` の役目である。
+要件の洗い出しそのものは `xm3-software-requirement` / `/coding-requirement` の役目である。
 
 ## いつ使うか
 
@@ -18,7 +18,12 @@
 * 要件定義、または要件が書かれた既存計画ファイル
 * 関連プロンプト（意図の補足）
 
-計画ファイルの場所は `workspace-agent-temporary`（`.ai-agent/plan/`）に従う。職能粒度は `agent-job-description` のジュニア定義に合わせる。
+計画ファイルの場所は `workspace-agent-temporary`（`.ai-agent/plan/`）に従う。職能粒度は `xm3-assistant-agent-job-description` のジュニア定義に合わせる。
+
+## アセットディレクトリ
+
+* `../../xm3-assistant/assets/`
+* `apm_modules/**/coding-xm3/.apm/skills/xm3-assistant/assets/`
 
 ## ガードレール
 
@@ -47,7 +52,7 @@
 
 ### ステップ3. 変更提案
 
-* `references/design-template.md`（詳細設計テンプレート）をロードする（プロンプト指示による軽微なフォーマット差は可）
+* `{assets}/design.md`（詳細設計テンプレート）をロードする（プロンプト指示による軽微なフォーマット差は可）
 * [ ] 具体的な変更差分を提示する（前後コードまたは同等の完全手順）
 * [ ] 編集対象すべてのファイルツリー（`[New]` / `[Del]` / 変更はサフィックスなし）
 * [ ] 十分なコードコメント方針とテストコード提案
@@ -55,9 +60,9 @@
 
 ### ステップ4. 出力前チェック
 
-* [ ] `agent-job-description` のジュニアが実装可能な粒度か
+* [ ] `xm3-assistant-agent-job-description` のジュニアが実装可能な粒度か
 * [ ] ファイルツリー・差分・手順・テストが揃っているか
-* `references/design-template.md` に沿って計画へ出力する
+* `{assets}/design.md` に沿って計画へ出力する
 
 ## 満たすべき品質
 

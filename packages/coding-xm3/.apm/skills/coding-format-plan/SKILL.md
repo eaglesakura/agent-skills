@@ -1,54 +1,51 @@
 ---
-license: MIT License
+name: coding-format-plan
 description: >-
-  計画ファイル（`.ai-agent/plan/*.md`）を、動作モードに応じた所定書式へ整形する。
-  `/coding.*` の補助コマンド。対象ファイルと動作モード（要件定義 / 詳細設計）を
+  計画ファイル（`.ai-agent/plan/*.md`）を、動作モードに応じた所定書式へ整形する明示起動専用 SKILL。
+  `/coding-format-plan` でのみ起動する。対象ファイルと動作モード（要件定義 / 詳細設計）を
   引数または文脈から渡す。内容の追加・削除は行わない。
-metadata:
-  author: '@eaglesakura'
+disable-model-invocation: true
 ---
-
 # 計画ファイル / 書式整形
 
 ## Help情報
 
-`/coding.*` の補助コマンドである。
+Coding-Commands の補助 SKILL である。
 計画ファイルの内容を整理し、動作モードに応じた所定書式へ整えることで、レビュアーや実装者の読解負荷を下げる。
 
-* 要件定義モードの正本: `{assets}/coding/requirements.md`
-* 詳細設計モードの正本: `{assets}/coding/design.md`
+* 要件定義モードの正本: `{assets}/requirements.md`
+* 詳細設計モードの正本: `{assets}/design.md`
 * 要件・詳細設計・実装手順の中身を変えず、見出し・順序・表記・インデックスなどの書式のみを整える
 
 ### Example
 
 ```text
-/coding.format-plan
+/coding-format-plan
 ```
 
 ```text
-/coding.format-plan .ai-agent/plan/login-home.md
+/coding-format-plan .ai-agent/plan/login-home.md
 ```
 
 ```text
-/coding.format-plan .ai-agent/plan/login-home.md を要件定義モードで整形
+/coding-format-plan .ai-agent/plan/login-home.md を要件定義モードで整形
 ```
 
 ```text
-/coding.format-plan .ai-agent/plan/login-home.md を詳細設計モードで整形
+/coding-format-plan .ai-agent/plan/login-home.md を詳細設計モードで整形
 ```
 
 ## 関連ファイル
 
-* `/coding.*`
-* `/coding.requirement`
-* `/coding.design`
-* `{assets}/coding/requirements.md`
-* `{assets}/coding/design.md`
+* `/coding-requirement`
+* `/coding-design`
+* `{assets}/requirements.md`
+* `{assets}/design.md`
 
 ## アセットディレクトリ
 
-* `../assets/`
-* `apm_modules/**/coding-xm3/.apm/assets/`
+* `../xm3-assistant/assets/`
+* `apm_modules/**/coding-xm3/.apm/skills/xm3-assistant/assets/`
 
 ## 入力
 
@@ -64,7 +61,7 @@ metadata:
 
 ### Required: 動作モード
 
-* 引数または文脈（宣誓・直前の `/coding.requirement` / `/coding.design` など）から、次のいずれか一方に確定する
+* 引数または文脈（宣誓・直前の `/coding-requirement` / `/coding-design` など）から、次のいずれか一方に確定する
   * 要件定義モード
   * 詳細設計モード
 * 択一で特定できない場合は対話せずエラー終了する
@@ -98,7 +95,7 @@ metadata:
 
 ```mermaid
 flowchart TD
-    Start["/coding.format-plan を実行"] --> StepV["バリデーション"]
+    Start["/coding-format-plan を実行"] --> StepV["バリデーション"]
     StepV --> Decision{"全て ✅️ か"}
     Decision -->|⛔️ あり| Abort["エラー文言を出力して終了"]
     Decision -->|全て ✅️| Mode{"動作モード"}
@@ -137,7 +134,7 @@ flowchart TD
 
 動作モードが要件定義モードの場合に実施する。
 
-* `{assets}/coding/requirements.md` を `workspace-resolve-file-path` で解決してからロードする
+* `{assets}/requirements.md` を `workspace-resolve-agent-assets` で解決してからロードする
 * 書式（見出し構成・必須セクションの有無・表記）に合わせて計画ファイルを整理し、上書き保存する
 * 要件の意味内容・文言の意図は変更しない（言い換えによる意味変化も避ける）
 
@@ -145,13 +142,14 @@ flowchart TD
 
 動作モードが詳細設計モードの場合に実施する。
 
-* `{assets}/coding/design.md` を `workspace-resolve-file-path` で解決してからロードする
+* `{assets}/design.md` を `workspace-resolve-agent-assets` で解決してからロードする
 * 書式に合わせて計画ファイルを整理し、上書き保存する
 * 作業手順は `ステップ1` から始まるようにインデックスを最適化する
 * 実装内容・差分提案の意味は変更しない
 
 ## ガードレール
 
+* `/coding-format-plan` 以外で起動しない
 * ユーザーと対話して入力を補完しない。確認質問・選択肢提示・追加情報の依頼を行わない
 * 入力・出力が不明確な場合は次の形式のみを返して終了する
 
@@ -168,8 +166,8 @@ flowchart TD
 
 ### DO: モードに対応する正本テンプレートだけを使う
 
-* 要件定義モード → `{assets}/coding/requirements.md`
-* 詳細設計モード → `{assets}/coding/design.md`
+* 要件定義モード → `{assets}/requirements.md`
+* 詳細設計モード → `{assets}/design.md`
 
 ### DO: 詳細設計モードではステップ番号を振り直す
 
@@ -177,7 +175,7 @@ flowchart TD
 
 ### DO NOT: 書式整理のついでに要件や設計を厚くする
 
-* 理由: 本コマンドの目的は読解負荷の低減であり、内容変更は `/coding.requirement` や `/coding.design` の役割である
+* 理由: 本 SKILL の目的は読解負荷の低減であり、内容変更は `/coding-requirement` や `/coding-design` の役割である
 
 ### DO NOT: 動作モードを推測で決める
 

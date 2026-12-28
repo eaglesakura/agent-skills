@@ -1,13 +1,11 @@
 ---
-license: MIT License
+name: coding-execute
 description: >-
-  詳細設計済みの計画ファイル（`.ai-agent/plan/*.md`）に従い、実装を反映する。
-  Coding-Commands のステップ3。対象の計画ファイルを引数または文脈から渡す。
-  作業範囲を省略した場合は計画内の全作業を対象とする。
-metadata:
-  author: '@eaglesakura'
+  詳細設計済みの計画ファイル（`.ai-agent/plan/*.md`）に従い、実装を反映する明示起動専用 SKILL。
+  Coding-Commands のステップ3。`/coding-execute` でのみ起動する。
+  対象の計画ファイルを引数または文脈から渡す。作業範囲を省略した場合は計画内の全作業を対象とする。
+disable-model-invocation: true
 ---
-
 # 実装フロー / 実装反映
 
 ## Help情報
@@ -15,46 +13,47 @@ metadata:
 事前に構築された実装計画をもとに、プロダクションコードへ実装を反映する。
 
 * Coding-Commands のステップ3である
-  1. `/coding.requirement`
-  2. `/coding.design`
-  3. `/coding.execute`
+  1. `/coding-requirement`
+  2. `/coding-design`
+  3. `/coding-execute`
 * 計画ファイルとは、`.ai-agent/plan/*.md` に保存された「要件定義・詳細設計・実装手順」等が記載されたファイルである
-* 詳細設計の書式正本は `{assets}/coding/design.md` である
-* Sub Agent への作業指示テンプレート正本は `{assets}/coding.execute/work-orders.md` である
+* 詳細設計の書式正本は `{assets}/design.md` である
+* 作業指示テンプレート正本は `{assets}/work-orders.md` である
+* 実装委任は `/xm3-assistant --agent junior-engineer` および `--agent senior-engineer` で行う
 * 本コマンド実行により、要件定義モード・詳細設計モードのハーネスは解除され、実コードの修正を行う
 
 ### Example
 
 ```text
-/coding.execute
+/coding-execute
 ```
 
 ```text
-/coding.execute .ai-agent/plan/login-home.md
+/coding-execute .ai-agent/plan/login-home.md
 ```
 
 ```text
-/coding.execute .ai-agent/plan/login-home.md すべてのステップを実行してください
+/coding-execute .ai-agent/plan/login-home.md すべてのステップを実行してください
 ```
 
 ```text
-/coding.execute .ai-agent/plan/login-home.md ステップ3まで完了させてください
+/coding-execute .ai-agent/plan/login-home.md ステップ3まで完了させてください
 ```
 
 ## 関連ファイル
 
-* `/coding.*`
-* `/coding.requirement`
-* `/coding.design`
-* `/coding.comment`
-* `agent-job-description`
-* `{assets}/coding.execute/work-orders.md`
-* `{assets}/coding/design.md`
+* `/coding-requirement`
+* `/coding-design`
+* `/coding-comment`
+* `/xm3-assistant`
+* `xm3-assistant-agent-job-description`
+* `{assets}/work-orders.md`
+* `{assets}/design.md`
 
 ## アセットディレクトリ
 
-* `../assets/`
-* `apm_modules/**/coding-xm3/.apm/assets/`
+* `../xm3-assistant/assets/`
+* `apm_modules/**/coding-xm3/.apm/skills/xm3-assistant/assets/`
 
 ## 入力
 
@@ -83,6 +82,11 @@ metadata:
 * （省略）→ 全作業
 * `すべてのステップを実行してください`
 * `ステップ3まで完了させてください`
+
+### Optional: TDD 明示
+
+* 引数に TDD の明示があるときだけ `/tdd` を使う
+* 未指定なら使わない
 
 ## 出力
 
@@ -121,7 +125,7 @@ metadata:
 
 ```mermaid
 flowchart TD
-    Start["/coding.execute を実行"] --> StepV["バリデーション"]
+    Start["/coding-execute を実行"] --> StepV["バリデーション"]
     StepV --> Decision{"全て ✅️ か"}
     Decision -->|⛔️ あり| Abort["エラー文言を出力して終了"]
     Decision -->|全て ✅️| Step1["ステップ1 準備"]
@@ -142,10 +146,12 @@ flowchart TD
 | --- | --- | --- |
 | 対象の計画ファイル | {確定したパス、または空} | ✅️ |
 | 作業範囲 | {確定した範囲、または「全作業（既定）」} | ✅️ |
+| TDD 明示 | {明示あり / なし（既定）} | ✅️ |
 
 * 対象の計画ファイルが特定できない、または存在しない場合は `対象の計画ファイル` を ⛔️ とする
 * 作業範囲が指定されているが計画のステップと対応できない場合は `作業範囲` を ⛔️ とする
 * 作業範囲が未指定の場合は値を「全作業（既定）」とし ✅️ とする
+* TDD 明示が未指定なら値を「なし（既定）」とし ✅️ とする
 * 1つでも ⛔️ なら対話せず終了する
 
 ```markdown
@@ -156,6 +162,7 @@ flowchart TD
 ### ステップ1: 準備
 
 * 計画ファイルをロードする
+* `{assets}/work-orders.md` と `{assets}/design.md` を `workspace-resolve-agent-assets` で解決する
 * 確定した作業範囲を次の形式で通知する（確認は求めない）
 
     ```text
@@ -167,12 +174,19 @@ flowchart TD
 
 ### ステップ2: 実行
 
-* `{assets}/coding.execute/work-orders.md` の「ジュニアエンジニアへの作業指示」に従い、`/coding-assistant.junior-engineer` Sub Agent へ作業を依頼する
+* `{assets}/work-orders.md` の「ジュニアエンジニアへの作業指示」に従い、次の契約で作業を依頼する
+
+    ```text
+    /xm3-assistant --agent junior-engineer
+    ---
+    {作業指示}
+    ```
+
 * ジュニアが対象ステップを完遂できなかった場合はステップ2-A を実施する。完遂した場合はステップ2-B へ進む
 
 ### ステップ2-A: シニアへ引き継ぎ
 
-* `{assets}/coding.execute/work-orders.md` の「ジュニア失敗時のシニア引き継ぎ」に従い、`/coding-assistant.senior-engineer` へ未完了ステップの継続を依頼する
+* `{assets}/work-orders.md` の「ジュニア失敗時のシニア引き継ぎ」に従い、`/xm3-assistant --agent senior-engineer` へ未完了ステップの継続を依頼する
 * 完了後、ステップ2-B へ進む
 
 ### ステップ2-B: 結果統合
@@ -190,13 +204,17 @@ flowchart TD
 
 ### ステップ3: 品質フォローアップ
 
-* `{assets}/coding.execute/work-orders.md` の「品質担保（シニア）」に従い、`/coding-assistant.senior-engineer` へ品質フォローアップを依頼する
-  * コメント方針は `/coding.comment` も適宜参照する
+* `{assets}/work-orders.md` の「品質担保（シニア）」に従い、`/xm3-assistant --agent senior-engineer` へ品質フォローアップを依頼する
+  * コメント方針は `/coding-comment` も適宜参照する
+* 完了判定は `/principle-prove-it-works` を `/xm3-assistant --agent research` 経由で明示起動し、動作証拠で行う
+* `/tdd` は入力で明示されたときだけ使う
+* `pstack` 未導入時は Formatter / Analyzer / 計画のチェックリストとテスト結果で完了判定する
 * 実施内容に基づき、計画ファイルのチェックリストを更新する
 * 「実行結果サマリ」の形式で最終結果を返す
 
 ## ガードレール
 
+* `/coding-execute` 以外で起動しない
 * ユーザーと対話して入力を補完しない。確認質問・選択肢提示・追加情報の依頼を行わない
 * 入力または出力が不明確な場合は次の形式のみを返して終了する
 
@@ -209,12 +227,14 @@ flowchart TD
 * 計画ファイルのチェックリスト更新を省略しない
 * ジュニア失敗時は必ずシニアへ引き継ぎ、対象ステップを未完了のまま放置しない
 * 機械的品質（Formatter / Analyzer）を省略しない
+* `/tdd` を明示要求なしに使わない
+* 独立した `coding-assistant.*` Sub Agent を直接起動しない
 
 ## ナレッジベース
 
 ### DO: 計画のステップ単位で依頼し、結果をチェックリストへ戻す
 
-* Sub Agent への指示は作業範囲のステップを明示する
+* 作業指示は作業範囲のステップを明示する
 * 返却記号はプロジェクトのチェックリストルールに合わせる
 
 ### DO: ジュニア完遂不能ならシニアへ引き継ぐ
@@ -222,9 +242,13 @@ flowchart TD
 * 失敗ステップを親だけで曖昧に握りつぶさない
 * 引き継ぎ後も同じ品質確認（コメント・Formatter / Analyzer）を課す
 
+### DO: 完了は動作証拠で判定する
+
+* 「書いた」ではなく、実行・テスト・Analyzer の結果で閉じる
+
 ### DO NOT: 詳細設計モードのまま実装を始める
 
-* 理由: `/coding.execute` はハーネス解除後の実装フェーズである。計画未承認・範囲未確定のまま進めない
+* 理由: `/coding-execute` はハーネス解除後の実装フェーズである。計画未承認・範囲未確定のまま進めない
 
 ### DO NOT: 作業範囲外のリファクタを混ぜる
 

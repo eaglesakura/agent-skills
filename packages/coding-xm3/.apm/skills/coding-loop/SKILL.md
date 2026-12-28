@@ -1,17 +1,18 @@
 ---
-name: coding.loop
+name: coding-loop
 description: >-
-  要件定義済み計画に対し、詳細設計ループ（references 内手順）→レビュー指摘ファイル（`{stem}_review.md`）の処分完了（全指摘が Status 対応済み）→実装（各ステップ後は必ず /coding.comment）を完了条件達成まで自律ループする SKILL。
+  要件定義済み計画に対し、詳細設計ループ（references 内手順）→レビュー指摘ファイル（`{stem}_review.md`）の処分完了（全指摘が Status 対応済み）→実装（各ステップ後は必ず /coding-comment）を完了条件達成まで自律ループする SKILL。
   詳細設計ループが指摘を親へ渡した場合は本 SKILL が採用（再レビュー待ち→Review 確認）／不採用（対応済み＋記録）を決め、ゲート完走する。
-  呼び出し形式は必ず `/loop /coding.loop`（Cursor `/loop` に SKILL `coding.loop` を続ける。例: `/loop /coding.loop .ai-agent/plan/x.md`）。
+  呼び出し形式は必ず `/loop /coding-loop`（Cursor `/loop` に SKILL `coding-loop` を続ける。例: `/loop /coding-loop .ai-agent/plan/x.md`）。
   単体の skill 名だけ・`/loop` 無し・本 SKILL 名無しの雑な依頼では起動しない。
-  slash-command（`.apm/prompts`）は持たない。通常の単発詳細設計・`/coding.execute`・要件未完了・ライブラリ更新だけの `/loop` でも使わない。
+  明示起動専用。通常の単発詳細設計・`/coding-execute`・要件未完了・ライブラリ更新だけの `/loop` でも使わない。
+disable-model-invocation: true
 ---
 
 # Coding / ループエンジニアリング
 
-要件定義済み計画を起点に、**完了条件を満たすまで** 詳細設計ループと `/coding.execute`（各ステップ後は必ず `/coding.comment`）を自律反復する。
-Coding-Commands のステップ2〜3を外側ループで束ねる。ステップ1（`/coding.requirement`）は前提として完了済みであること。
+要件定義済み計画を起点に、**完了条件を満たすまで** 詳細設計ループと `/coding-execute`（各ステップ後は必ず `/coding-comment`）を自律反復する。
+Coding-Commands のステップ2〜3を外側ループで束ねる。ステップ1（`/coding-requirement`）は前提として完了済みであること。
 正本はこの SKILL のみ（同名 Prompt は置かない）。
 
 詳細設計は slash-command に委譲せず、`references/design-loop.md` に従って本 SKILL 内で実施する。
@@ -24,7 +25,7 @@ Status 凡例は `references/review-template.md` 正本（`要対応` / `再レ�
 ## 未決の追加要件・実装詳細の解決優先度
 
 適用対象: ループ中（分割計画の用意・詳細設計・レビュー・execute）に現れた、計画に足りない追加要件や実装詳細。
-適用しない: 完了条件そのものが不明な場合（事前チェックの緊急停止）、および `/coding.requirement` のやり直し。
+適用しない: 完了条件そのものが不明な場合（事前チェックの緊急停止）、および `/coding-requirement` のやり直し。
 
 次の順で試し、上で決まれば下へ進まない。
 
@@ -40,7 +41,7 @@ flowchart TD
 
 ### 1. SKILL およびドキュメントに従う
 
-* 本 SKILL、`references/design-loop.md`、`references/engineer-software-design.md`、`agent-job-description`
+* 本 SKILL、`references/design-loop.md`、`references/xm3-software-design.md`、`xm3-assistant-agent-job-description`
 * リポジトリの `docs/`、レイヤー規約、Coding-Commands 関連文書、関連 SKILL の DO / DO NOT
 * ここで一意に決まるなら、その決定を分割計画に書いて続行する
 
@@ -52,7 +53,7 @@ flowchart TD
 
 ### 3. 異なる Model の Sub Agent 3体で合議する
 
-1 と 2 で決まらないときだけ行う。詳細設計ループ／`/coding.execute` の通常レビュー経路とは別の、**未決解消用**の例外である。
+1 と 2 で決まらないときだけ行う。詳細設計ループ／`/coding-execute` の通常レビュー経路とは別の、**未決解消用**の例外である。
 
 1. 未決点・制約・候補を短く整理した同一プロンプトで、**互いに異なる model** の Sub Agent を **3つ並列**起動する
    * model はセッションで利用可能なスラッグから選ぶ（例: 異なる提供元・系統を混ぜる）
@@ -67,42 +68,44 @@ flowchart TD
 ## 呼び出し形式（必須）
 
 ```text
-/loop /coding.loop {要件定義済み計画} {完了条件・任意のタイムアウト等}
+/loop /coding-loop {要件定義済み計画} {完了条件・任意のタイムアウト等}
 ```
 
-* `/loop` が先、続けて SKILL 名 `coding.loop`
+* `/loop` が先、続けて SKILL 名 `coding-loop`
 * skill 単独や形式不一致では **起動しない**
 
 ## いつ使うか / 使わないか
 
 使う:
 
-* `/loop /coding.loop …` で始まる指示のみ
+* `/loop /coding-loop …` で始まる指示のみ
 
 使わない:
 
 * skill 単独の呼び出し（`/loop` 無し）
-* 単発の詳細設計のみ・`/coding.execute` のみ
-* `/coding.requirement` 未完了、または要件計画が無い
+* 単発の詳細設計のみ・`/coding-execute` のみ
+* `/coding-requirement` 未完了、または要件計画が無い
 * 完了条件がプロンプトにも計画にも無い（→ 事前チェックで緊急停止）
 * Coding-Commands 外の `/loop`（例: ライブラリ更新だけ）
 
 ## アセットディレクトリ
 
-* `../../assets/`
-* `apm_modules/**/coding-xm3/.apm/assets/`
+* `../xm3-assistant/assets/`
+* `apm_modules/**/coding-xm3/.apm/skills/xm3-assistant/assets/`
 
 ## 関連コマンド / SKILL / Agent
 
 本 SKILL は次を使う。
 
-* `/coding.requirement`（前提。本ループでは実行しない）
+* `/coding-requirement`（前提。本ループでは実行しない）
 * **詳細設計ループ**（本 SKILL 内。`references/design-loop.md` 正本。slash-command は使わない）
-* `/coding.execute`（実装。1ステップずつ）
-* `/coding.comment`（各 execute 直後のコメント充足。省略不可）
-* `agent-job-description`
-* `{assets}/coding.execute/work-orders.md`
+* `/coding-execute`（実装。1ステップずつ）
+* `/coding-comment`（各 execute 直後のコメント充足。省略不可）
+* `xm3-assistant-agent-job-description`
+* `/xm3-assistant`（レビュー・実装委任・pstack 明示起動）
+* `{assets}/work-orders.md`
 * Cursor `/loop`（必須接頭辞、かつタイムアウト監視の武装）
+* `pstack` の `/show-me-your-work` と `/principle-sequence-verifiable-units`（判断記録と検証可能な作業単位。未導入時は本 SKILL の手順で代替）
 
 例外: 「未決の追加要件・実装詳細の解決優先度」の **第3段（合議）** のみ、親から Sub Agent を直接・並列起動してよい。
 
@@ -113,15 +116,15 @@ flowchart TD
 | ファイル | 役割 |
 | --- | --- |
 | `references/design-loop.md` | 詳細設計〜レビュー〜改善の手順正本 |
-| `references/engineer-software-design.md` | 設計粒度・品質基準 |
-| `references/design-template.md` | 計画ファイルの出力フォーマット |
+| `references/xm3-software-design.md` | 設計粒度・品質基準 |
+| `{assets}/design.md` | 計画ファイルの出力フォーマット（`xm3-assistant` 同梱の単一ソース） |
 | `references/review-template.md` | 指摘一覧（`{stem}_review.md`）の出力フォーマット |
 
 ## 入力
 
 ### Required: 要件定義済み計画ファイル
 
-* `.ai-agent/plan/{name}.md`（`/coding.requirement` 済み）
+* `.ai-agent/plan/{name}.md`（`/coding-requirement` 済み）
 * 引数・文脈から一意に特定。不能ならエラー終了
 
 ### Required: 完了条件（ゴール）
@@ -158,8 +161,8 @@ flowchart TD
 
 ### Required: 実装差分とステップ単位 commit
 
-* `/coding.execute` によるプロダクション変更
-* 各実装ステップ直後の `/coding.comment` によるコメント充足
+* `/coding-execute` によるプロダクション変更
+* 各実装ステップ直後の `/coding-comment` によるコメント充足
 * 各実装ステップ後の `git commit`（差分がある場合。execute + comment をまとめる）
 
 ### Required: 終了サマリ
@@ -171,7 +174,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    Start["必須形式<br/>/loop /coding.loop …"] --> FormOk{"呼び出しが<br/>/loop /coding.loop か"}
+    Start["必須形式<br/>/loop /coding-loop …"] --> FormOk{"呼び出しが<br/>/loop /coding-loop か"}
     FormOk -->|いいえ| ErrForm["起動しない<br/>形式不正"]
     FormOk -->|はい| Validate["入力バリデーション"]
     Validate --> VOk{"計画特定可<br/>かつ要件定義済みか"}
@@ -186,7 +189,7 @@ flowchart TD
     TimeQ -->|はい| NewPlan["分割計画を用意<br/>{stem}_{N}.md"]
     NewPlan --> Design["詳細設計ループ<br/>references/design-loop.md"]
     Design --> Gate{"全指摘が対応済みか"}
-    Gate -->|はい| ExecStep["/coding.execute<br/>1ステップのみ"]
+    Gate -->|はい| ExecStep["/coding-execute<br/>1ステップのみ"]
     Gate -->|いいえ| HasTodo{"要対応が残るか"}
     HasTodo -->|はい| Disposition["Main処分<br/>採用=再レビュー待ち<br/>不採用=対応済み+記録"]
     Disposition --> Gate
@@ -195,7 +198,7 @@ flowchart TD
     NoExec --> DoneQ
     Cap -->|はい| FixReview["必要Agentで確認レビュー<br/>差分検証のみ"]
     FixReview --> Gate
-    ExecStep --> Comment["/coding.comment<br/>当該差分のコメント充足"]
+    ExecStep --> Comment["/coding-comment<br/>当該差分のコメント充足"]
     Comment --> Diff["git diff で確認"]
     Diff --> HasDiff{"commit 対象の<br/>差分があるか"}
     HasDiff -->|はい| Commit["git commit<br/>メッセージ=作業内容"]
@@ -211,7 +214,7 @@ flowchart TD
 1. 初回は詳細設計ループ（既定＝詳細設計＋1回分のレビュー経路。`references/design-loop.md`）。新規指摘は `要対応`。計画へ反映した指摘は `再レビュー待ち`。初回レビューの agent ID を作業メモへ残す
 2. `要対応` は Main が処分する。DO NOT は必ず採用（`再レビュー待ち`）。その他は採用（`再レビュー待ち`）または不採用（`対応済み`＋「提案を不採用とした」記録）
 3. `再レビュー待ち` は Review Agent の確認で `対応済み`（または未解消なら `要対応` へ戻す）。不採用は Main 処分時点で `対応済み` となり確認不要。確認は必要 Agent のみ、**2回目以降は `resume`**（解決済みは観点外）。同一 `{stem}_{N}` のレビュー起動は最大 3 回（`resume` 含む）
-4. execute は **1ステップ → `/coding.comment` → diff →（あれば）commit** を計画の全ステップ分繰り返す（comment は差分の有無にかかわらず必ず実施）
+4. execute は **1ステップ → `/coding-comment` → diff →（あれば）commit** を計画の全ステップ分繰り返す（comment は差分の有無にかかわらず必ず実施）
 5. 外側は完了条件未達かつタイムアウト前のあいだ 2〜4 を繰り返す
 
 ## 緊急停止メッセージ（固定文言）
@@ -234,12 +237,13 @@ flowchart TD
 
 ### ステップ0: バリデーションと事前チェック
 
-1. 呼び出しが `/loop /coding.loop` 形式か確認する。違えば処理に入らない
+1. 呼び出しが `/loop /coding-loop` 形式か確認する。違えば処理に入らない
 2. 要件定義済み計画を特定する。不能なら「計画が不明確」で終了する
 3. 完了条件を確定する。不能なら **完了条件不明** 文言のみ出して終了する
 4. タイムアウトを決める（既定 120分 = 7200秒）
 5. `/loop` に従い、デッドライン wake を **1本だけ** 武装する（例: `AGENT_LOOP_WAKE_codingloop`）
 6. 開始時刻・デッドライン・要件計画・完了条件・`N=1` を作業メモに残す
+7. `/xm3-assistant --agent research` 経由で `/show-me-your-work` と `/principle-sequence-verifiable-units` を明示起動する。`pstack` が無い場合は作業メモと 1 ステップ単位の execute で代替する。3 モデル合議は維持し、`arena` / `swarm` で置き換えない
 
 対話で入力を補完しない。不明ならエラー／緊急停止で止める。
 
@@ -265,7 +269,7 @@ flowchart TD
 ### ステップ3: 詳細設計ループ（既定）
 
 1. 対象 `{stem}_{N}.md` に対し、`references/design-loop.md` に従って詳細設計ループを実施する（作業指示は既定＝詳細設計、レビュー起動モードは `フル`、イテレーション 1）
-2. 同手順内で `references/engineer-software-design.md`・`references/design-template.md`・`references/review-template.md` をロードする
+2. 同手順内で `references/xm3-software-design.md`・`{assets}/design.md`・`references/review-template.md` をロードする
 3. 通常レビューと DO NOT 監査には同一の `{stem}_{N}_review.md` を渡し、先行閲覧・横断重複禁止・cascade（通常レビュー）を守らせる
 4. プロダクションコードは変更しない
 5. 作業メモに「当該 `{stem}_{N}` のレビュー起動回数 = 1」を記録する（ステップ2で作った `_review.md` 用意はレビュー起動に数えない）
@@ -381,14 +385,14 @@ while 未完了 Status（要対応 / 再レビュー待ち）が1件以上:
 
 各実装ステップについて:
 
-1. `/coding.execute {stem}_{N}.md` で **当該ステップのみ** を実施する（例: `ステップ3のみ`）
+1. `/coding-execute {stem}_{N}.md` で **当該ステップのみ** を実施する（例: `ステップ3のみ`）
 2. ジュニア →（失敗時）シニア引き継ぎ → 品質確認の順を守る
 3. Formatter / Analyzer を省略しない
 4. 計画チェックリストを更新する
-5. **必ず** `/coding.comment` でコメント充足する（省略・スキップ不可）
+5. **必ず** `/coding-comment` でコメント充足する（省略・スキップ不可）
    * 対象スコープは当該ステップで触ったプロダクションコード（変更ファイル・新規シンボル・編集した関数／型など）。テスト専用ファイルのみの変更でも、コメント規約の対象なら同様に実施する
    * 操作方針は既定のまま（追加・更新のみ。削除しない）でよい
-   * execute 側の品質フォローアップでコメントに触れていても、本ステップの `/coding.comment` は省略しない（ループ側のゲートとして独立させる）
+   * execute 側の品質フォローアップでコメントに触れていても、本ステップの `/coding-comment` は省略しない（ループ側のゲートとして独立させる）
    * コメント変更が不要と判断できる場合でもコマンドを実行し、規約に照らして確認したうえで「変更なし」でよい
 6. 差分確認と自動 commit（execute + comment の結果をまとめて）
    * `git status` と `git diff` で当該ステップの変更を確認する
@@ -422,8 +426,8 @@ EOF
 
 ## ガードレール
 
-* `/loop /coding.loop` 以外で起動しない（skill 単独不可）
-* 本ループ内で `/coding.requirement` をやり直さない（要件不足なら緊急停止）
+* `/loop /coding-loop` 以外で起動しない（skill 単独不可）
+* 本ループ内で `/coding-requirement` をやり直さない（要件不足なら緊急停止）
 * 完了条件を推測で補完しない（未決は「解決優先度」1→2→3で埋める。それでも完了条件が検証不能なら緊急停止）
 * `_review.md` に未完了 Status（`要対応` / `再レビュー待ち`）があるまま execute しない
 * DO NOT 抵触を不採用で逃げない（必ず採用して `再レビュー待ち` → Review 確認で `対応済み`）
@@ -435,7 +439,7 @@ EOF
 * 確認レビュー（イテレーション ≥ 2）で agent ID があるのに新規起動しない（可能な限り `resume`。不能時のみフォールバック）
 * 確認レビューで解決済み（`対応済み`）を観点に戻して再総ざらいしない（計画差分が触った箇所の回帰だけ例外）
 * 同一 `{stem}_{N}` のレビュー起動を 3 回超えて回さない（`resume` も回数に含む）
-* execute のまとめ実行・`/coding.comment` 省略・commit 省略をしない（1ステップ → comment → diff → commit）
+* execute のまとめ実行・`/coding-comment` 省略・commit 省略をしない（1ステップ → comment → diff → commit）
 * 計画外の大規模リファクタへ広げない
 * タイムアウト後に続行しない
 * 自動 commit を `git push` まで拡張しない
@@ -467,7 +471,7 @@ EOF
 
 初回 Context を再利用して起動遅延と再ロードを減らす。主対象は `再レビュー待ち`。`対応済み` の再総ざらいは課金と待ち時間を増やすだけなので外す（今回の計画差分が触った箇所の回帰だけ例外）。agent ID は作業メモに残し、`N` が進んだら持ち越さない。
 
-### DO: execute は1ステップごとに `/coding.comment` → diff → commit する
+### DO: execute は1ステップごとに `/coding-comment` → diff → commit する
 
 コメント不足のまま次ステップへ進むと、後から一括で直すコストとレビュー負荷が増える。execute 直後に充足し、同じ commit に含める。まとめて commit すると切り戻しとレビューが難しい。空 commit は作らない。
 

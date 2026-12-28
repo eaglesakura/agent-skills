@@ -1,32 +1,31 @@
 ---
-license: MIT License
+name: coding-requirement
 description: >-
-  要件をもとに計画ファイル（`.ai-agent/plan/*.md`）を作成・更新する。
-  Coding-Commands のステップ1。引数または文脈に要件を渡す。
-  既存計画を更新する場合はパスまたは計画名を添える。
-metadata:
-  author: '@eaglesakura'
+  要件をもとに計画ファイル（`.ai-agent/plan/*.md`）を作成・更新する明示起動専用 SKILL。
+  Coding-Commands の起点。`/coding-requirement` でのみ起動する。
+  引数または文脈に要件を渡す。既存計画を更新する場合はパスまたは計画名を添える。
+disable-model-invocation: true
 ---
-
 # 実装フロー / 要件定義
 
 ## Help情報
 
 要件をもとに関連アーキテクチャ・既存実装・関連資料を確認し、実装に進む前の要件定義を計画ファイルへ落とし込む。
-詳細設計や実装差分は扱わない。それらは後続の `/coding.design`・`/coding.execute` の役割である。
+詳細設計や実装差分は扱わない。それらは後続の `/coding-design`・`/coding-execute`、または `/loop /coding-loop` の役割である。
 
-* Coding-Commands のステップ1である
-  1. `/coding.requirement`
-  2. `/coding.design`
-  3. `/coding.execute`
+* Coding-Commands の起点である
+  1. `/coding-requirement`
+  2. エンジニア主導: `/coding-design` → `/coding-execute`
+  3. AI Agent 自律: `/loop /coding-loop`
 * 計画ファイルとは、`.ai-agent/plan/*.md` に保存された「要件定義・詳細設計・実装手順」等が記載されたファイルである
-* 出力フォーマットの正本は `{assets}/coding/requirements.md` である
-* 実行時は `engineer-software-requirement` SKILL をロードする
+* 出力フォーマットの正本は `{assets}/requirements.md` である
+* 実行時は `xm3-software-requirement` SKILL をロードする
+* レビューは `/xm3-assistant --agent requirement-reviewer` で行う
 
 ### Example
 
 ```text
-/coding.requirement
+/coding-requirement
 # 要件
 * ログイン後にホームへ遷移する
 
@@ -39,25 +38,26 @@ metadata:
 ```
 
 ```text
-/coding.requirement .ai-agent/plan/login-home.md の要件を修正し再レビュー
+/coding-requirement .ai-agent/plan/login-home.md の要件を修正し再レビュー
 ```
 
 ```text
-/coding.requirement 要件の修正を行い、再レビュー
+/coding-requirement 要件の修正を行い、再レビュー
 ```
 
 ## 関連ファイル
 
-* `/coding.*`
-* `/coding.design`
-* `/coding.execute`
-* `engineer-software-requirement`
-* `{assets}/coding/requirements.md`
+* `/coding-design`
+* `/coding-execute`
+* `/coding-loop`
+* `/xm3-assistant`
+* `xm3-software-requirement`
+* `{assets}/requirements.md`
 
 ## アセットディレクトリ
 
-* `../assets/`
-* `apm_modules/**/coding-xm3/.apm/assets/`
+* `../xm3-assistant/assets/`
+* `apm_modules/**/coding-xm3/.apm/skills/xm3-assistant/assets/`
 
 ## 入力
 
@@ -87,12 +87,12 @@ metadata:
 ### Required: 計画ファイル
 
 * 保存先: `.ai-agent/plan/{計画名}.md`（新規作成または既存の上書き）
-* 書式: `{assets}/coding/requirements.md` に準ずる
-* 成功条件: 必須セクション（要件カテゴリ、暗黙的な要件、テスト要件）が埋まり、プロダクションコードに差分が無いこと
+* 書式: `{assets}/requirements.md` に準ずる
+* 成功条件: 必須セクション（要件カテゴリ、暗黙的な要件、情報収集と整理、テスト要件）が埋まり、プロダクションコードに差分が無いこと
 
 ### Required: レビュー指摘内容
 
-* `/coding-assistant.requirement-reviewer` Sub Agent の指摘を、ユーザー向けに整理して返す
+* `/xm3-assistant --agent requirement-reviewer` の指摘を、ユーザー向けに整理して返す
 * 計画ファイル更新前のレビュー結果として提示する
 
 #### レビュー指摘内容: 出力値の例
@@ -151,19 +151,21 @@ metadata:
 
 例: `計画の修正プロンプト...`
 例: `質問の回答...`
-例: `/coding.requirement 要件の修正を行い、再レビュー`
-例: `/coding.design 要件を承認し、詳細設計を行います`
+例: `/coding-requirement 要件の修正を行い、再レビュー`
+例: `/coding-design 要件を承認し、詳細設計を行います`
+例: `/loop /coding-loop` で詳細設計から実装まで自律反復します
 ```
 
 ## 手順
 
 ```mermaid
 flowchart TD
-    Start["/coding.requirement を実行"] --> StepV["バリデーション"]
+    Start["/coding-requirement を実行"] --> StepV["バリデーション"]
     StepV --> Decision{"全て ✅️ か"}
     Decision -->|⛔️ あり| Abort["エラー文言を出力して終了"]
-    Decision -->|全て ✅️| Step1["ステップ1 要件定義"]
-    Step1 --> Step2["ステップ2 レビュー"]
+    Decision -->|全て ✅️| Step1["ステップ1 入力理解と要件定義"]
+    Step1 --> Step1b["ステップ1-B 情報収集と整理"]
+    Step1b --> Step2["ステップ2 レビュー"]
     Step2 --> Step3["ステップ3 反映と結果提示"]
     Step3 --> Done["計画ファイル・指摘・要件定義結果を返す"]
 ```
@@ -187,7 +189,9 @@ flowchart TD
 コマンドを終了します。
 ```
 
-### ステップ1: 要件定義
+入力不足のエラー終了契約は本 SKILL が維持する。`pstack` の言い換えで不足入力を埋めない。
+
+### ステップ1: 入力理解と要件定義
 
 * 宣誓を行う
 
@@ -202,19 +206,38 @@ flowchart TD
     ユーザーが明示的に指示するまで、詳細設計と実装は行いません。
     ```
 
-* `engineer-software-requirement` SKILL をロードする
-* `{assets}/coding/requirements.md` を `workspace-resolve-file-path` で解決してからロードする
-* 関連ディレクトリ・package・技術資料・既存の要件定義を、関連 SKILL で調査して整理する
+* 入力が確定したあと、理解の解像度を上げるために `/xm3-assistant --agent research` を使い、`pstack` の `/in-your-own-words` と `/sharpen` を明示起動する
+* `pstack` が無い場合は research のフォールバックで、確定済み入力を自分の言葉で言い換える
+* `xm3-software-requirement` SKILL をロードする
+* `{assets}/requirements.md` を `workspace-resolve-agent-assets` で解決してからロードする
 * ユーザー要件と関連情報を整理し、計画ファイルへ書き出す（実装差分・詳細設計は書かない）
+
+### ステップ1-B: 情報収集と整理
+
+* `/xm3-assistant --agent research` で次を明示起動する
+  * `/how` 現状実装
+  * `/why` 既存設計の経緯
+  * `/recall` 関連する過去判断・ドキュメント
+  * `/blast-radius` 影響範囲
+* `xm3-software-requirement` と協調し、収集結果を `{assets}/requirements.md` の「情報収集と整理」へ書く
+* `pstack` 未導入時は research のフォールバック結果を同じセクションへ書く
+* 収集できなかった項目は未確認として残し、推測で確定しない
 
 ### ステップ2: レビュー
 
-* 作成・更新された要件定義を `/coding-assistant.requirement-reviewer` Sub Agent で批判的にレビューする
+* 作成・更新された要件定義を次の契約でレビューする
+
+    ```text
+    /xm3-assistant --agent requirement-reviewer
+    ---
+    {計画ファイルとレビューしてほしい観点}
+    ```
+
   * テストケースの不足が無いか
   * 要件に矛盾や不足・隠れた暗黙要件が無いか
   * シニアエンジニアが実装可能な粒度の要件か
-  * 書式が `{assets}/coding/requirements.md` に準じているか
-  * 凡例に従い、ファイルツリーに `[編集]` 等のタグを付与しているか（該当する場合）
+  * 書式が `{assets}/requirements.md` に準じているか
+  * 情報収集と整理に根拠が残っているか
 * レビュー完了を待つ
 * 指摘内容を「レビュー指摘内容」の出力形式で整理して出す
 
@@ -227,6 +250,7 @@ flowchart TD
 
 ## ガードレール
 
+* `/coding-requirement` 以外で起動しない
 * ユーザーと対話してコマンド入力を補完しない。確認質問・選択肢提示・追加情報の依頼で入力を埋めない
 * 入力・出力が不明確な場合は次の形式のみを返して終了する
 
@@ -236,9 +260,10 @@ flowchart TD
 ```
 
 * 計画ファイルとレビュー関連ファイル以外を変更しない（プロダクションコード禁止）
-* 詳細設計・実装差分を計画に書き込まない（`/coding.design` の領域）
+* 詳細設計・実装差分を計画に書き込まない（`/coding-design` の領域）
 * このコマンド実行以後、ユーザーが明示的にモード変更を指示するまで、発言は要件定義への指示として扱う
 * ユーザーが明示するまで詳細設計と実装へ進まない
+* 独立した `coding-assistant.*` Sub Agent を直接起動しない
 
 ## ナレッジベース
 
@@ -248,14 +273,18 @@ flowchart TD
 * コマンド入力の不足はエラー終了、要件内容の不足は「要件定義結果」の質問として出す
 * 質問の前提には、判断材料となるコード引用や参考ドキュメント参照を必要に応じて付ける
 
+### DO: 収集した事実を要件の根拠として残す
+
+* 情報収集と整理には how / why / recall / blast-radius の結果を書く
+* 後続の `/coding-design` が受け入れ条件と影響範囲から差分を起こせる粒度にする
+
 ### DO: 完了条件とテスト観点を先に固める
 
 * 何ができれば完了か、正常／異常／境界の観点を要件に含める
-* 後続の `/coding.design` が受け入れ条件から差分を起こせる粒度にする
 
 ### DO NOT: 実装方針や具体コード差分を要件に書く
 
-* 理由: 詳細設計は `/coding.design` と `engineer-software-design` の役割である
+* 理由: 詳細設計は `/coding-design` と `xm3-software-design` の役割である
 
 ### DO NOT: 計画ファイル以外を更新する
 

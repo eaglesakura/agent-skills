@@ -1,30 +1,35 @@
 # 詳細設計ループ
 
-`coding.loop` 内側の詳細設計・レビュー手順の正本である。
-外部の詳細設計 slash-command は呼ばない。本ドキュメントと隣接 references だけで完結させる。
+`coding-loop` 内側の詳細設計・レビュー手順の正本である。
+外部の詳細設計 SKILL `/coding-design` は呼ばない。本ドキュメントと隣接 references だけで完結させる。
 
 本手順における詳細設計とは、**ジュニアエンジニアが実装可能なレベルでの具体的な実装を文書化すること**である。
 
 ## いつ読むか
 
-* `coding.loop` のステップ3（詳細設計）およびステップ4（再レビュー）の直前
+* `coding-loop` のステップ3（詳細設計）およびステップ4（再レビュー）の直前
 * 作業指示が「詳細設計（既定）」「修正して再レビュー」「レビューのみ」のいずれか
 
 ## 隣接 references（必須ロード）
 
 | ファイル | 役割 |
 | --- | --- |
-| `references/engineer-software-design.md` | 設計粒度・手順・品質基準 |
-| `references/design-template.md` | 計画ファイルの出力フォーマット |
+| `references/xm3-software-design.md` | 設計粒度・手順・品質基準 |
+| `{assets}/design.md` | 計画ファイルの出力フォーマット |
 | `references/review-template.md` | 指摘一覧（`{stem}_review.md`）の出力フォーマット |
 
-職能粒度は同一 package の `agent-job-description` を参照する。
+職能粒度は同一 package の `xm3-assistant-agent-job-description` を参照する。
+
+## アセットディレクトリ
+
+* `../../xm3-assistant/assets/`
+* `apm_modules/**/coding-xm3/.apm/skills/xm3-assistant/assets/`
 
 ## 入力
 
 ### Required: 対象の計画ファイル
 
-* 既存の分割計画（例: `.ai-agent/plan/{stem}_{N}.md`）を上書きする。新規作成はしない（分割ファイルの用意は親 `coding.loop` の責務）
+* 既存の分割計画（例: `.ai-agent/plan/{stem}_{N}.md`）を上書きする。新規作成はしない（分割ファイルの用意は親 `coding-loop` の責務）
 * 未特定・不在なら対話せずエラー終了する
 
 ### Optional: 作業指示
@@ -37,13 +42,13 @@
 
 ### Optional: レビュー起動モード（親が明示）
 
-親 `coding.loop` が渡す。未指定なら「フル（通常レビュー＋DO NOT 監査の並列）」。
+親 `coding-loop` が渡す。未指定なら「フル（通常レビュー＋DO NOT 監査の並列）」。
 
-| モード | 起動する Sub Agent | いつ使うか |
+| モード | 起動する `/xm3-assistant --agent` | いつ使うか |
 | --- | --- | --- |
-| `フル` | 通常レビュー ＋ DO NOT 監査（並列） | 当該 `{stem}_{N}` の初回レビュー |
-| `通常のみ` | 通常レビューのみ | 計画差分が通常レビュー由来の反映だけの再検証 |
-| `DO NOTのみ` | DO NOT 監査のみ | 計画差分が DO NOT 反映だけの再検証 |
+| `フル` | `software-design-reviewer` ＋ `software-design-audit`（並列） | 当該 `{stem}_{N}` の初回レビュー |
+| `通常のみ` | `software-design-reviewer` のみ | 計画差分が通常レビュー由来の反映だけの再検証 |
+| `DO NOTのみ` | `software-design-audit` のみ | 計画差分が DO NOT 反映だけの再検証 |
 | `確認のみ` | 出典に応じて通常／DO NOT／両方 | `再レビュー待ち` の確認（差分検証のみ） |
 | `スキップ` | 起動しない | すべて `対応済み` のときのみ（親がゲート判定） |
 
@@ -54,7 +59,7 @@
 ### Required: 計画ファイル
 
 * 入力と同じ計画ファイルを上書き更新する
-* 書式: `references/design-template.md` に準ずる
+* 書式: `{assets}/design.md` に準ずる
 * 成功条件:
   * ジュニアが作業可能な具体差分・ファイルツリー・実装手順が含まれている
   * プロダクションコードに差分が無いこと
@@ -103,9 +108,9 @@ flowchart TD
 作業指示が「レビューのみ」の場合は本ステップをスキップし、ステップ2へ進む。
 
 * 既存計画（特に要件）を確認する
-* `references/engineer-software-design.md` をロードする
-* `references/design-template.md` をロードする
-* `agent-job-description` からジュニアの技能定義と提案粒度を確定する
+* `references/xm3-software-design.md` をロードする
+* `{assets}/design.md` をロードする
+* `xm3-assistant-agent-job-description` からジュニアの技能定義と提案粒度を確定する
 * 次の cascade で最初にヒットした 1 段だけを設計基準にし、具体的な実装を提案する（下位段へは降りない。総ざらい禁止）
 
 ```text
@@ -169,14 +174,14 @@ else:
 
   | 条件 | 起動方式 |
   | --- | --- |
-  | イテレーション 1、または当該種別の agent ID が作業メモに無い | **新規起動**（Task で Sub Agent を起こす） |
+  | イテレーション 1、または当該種別の agent ID が作業メモに無い | **新規起動**（`/xm3-assistant --agent …` で汎用 Sub Agent を起こす） |
   | イテレーション ≥ 2 かつ作業メモに当該種別の agent ID がある | **`resume`**（同一 Agent・同一 Context。新規起動しない） |
   | agent ID が失効・エラーで resume 不能 | 当該種別だけ **新規起動にフォールバック**し、新しい ID をメモし直す |
 
   * 通常レビューと DO NOT 監査は **別 Agent** なので ID も別（例: `review_agent_id` / `donot_agent_id`）
   * モードが `通常のみ` / `DO NOTのみ` なら、動かす種別だけ新規起動または resume する
   * `resume` も「レビュー起動」に数え、親の上限（同一 N で最大 3 回）に含める
-  * イテレーション 1 の完了後、返却された agent ID を作業メモへ必ず残す（親 `coding.loop` が外側でも保持してよい）
+  * イテレーション 1 の完了後、返却された agent ID を作業メモへ必ず残す（親 `coding-loop` が外側でも保持してよい）
 
 * 起動／resume する Agent のプロンプトに必ず含める:
   * 計画パス
@@ -234,7 +239,7 @@ else:
   * 「具体性が足りない」旨の指摘 → 反映する
   * 内容を判断し適切と考える指摘 → 反映する
   * DO NOT 監査結果 → 反映する
-  * その他は **親 `coding.loop` の処分ルールへ渡す**（`要対応` のまま残す。親が採用＝`再レビュー待ち`／不採用＝`対応済み`＋「提案を不採用とした」記録 を決める）
+  * その他は **親 `coding-loop` の処分ルールへ渡す**（`要対応` のまま残す。親が採用＝`再レビュー待ち`／不採用＝`対応済み`＋「提案を不採用とした」記録 を決める）
 * 終了時に `要対応` / `再レビュー待ち` が残っていれば親のステップ4へ渡る。すべて `対応済み`（または指摘ゼロ）なら親はステップ4をスキップできる
 * 計画ファイルへ「レビュー否認ログ」は書かない（不採用理由は `_review.md` の当該エントリに「提案を不採用とした: {理由}」として書く）
 
@@ -244,7 +249,7 @@ else:
 * 計画は新規作成せず、既存ファイルを上書きする
 * 計画ファイルと `_review.md`（およびレビュー関連）以外を変更しない（プロダクションコード禁止）
 * 実装差分を省略せず、レビュー可能な詳細度を保つ
-* 「ユーザー承認待ち」で止まらない。停止判断は親 `coding.loop` のゲートに任せる
+* 「ユーザー承認待ち」で止まらない。停止判断は親 `coding-loop` のゲートに任せる
 * 通常レビュー観点は cascade の 1 段だけ。全視点総ざらいをしない
 * 通常レビューと DO NOT 監査は同一 `_review.md` を先行閲覧し、横断で重複指摘しない
 * レビュー起動モードが `スキップ` / `通常のみ` / `DO NOTのみ` / `確認のみ` のとき、不要な Sub Agent を起動しない
@@ -273,7 +278,7 @@ else:
 
 ### DO NOT: 要件が不足したまま詳細設計を進める
 
-差分が書けない状態で推測すると、後続の `/coding.execute` で手戻りが大きくなる。
+差分が書けない状態で推測すると、後続の `/coding-execute` で手戻りが大きくなる。
 
 ### DO NOT: 計画と `_review.md` 以外を更新する
 

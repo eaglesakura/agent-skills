@@ -6,7 +6,7 @@
 
   更新ルール:
   * 通し番号は単調増加。既存エントリの番号は変えない
-  * 書き込みは親（coding.loop / 詳細設計ループ）のみ。Sub Agent（Review Agent）は読取専用で、
+  * 書き込みは親（coding-loop / 詳細設計ループ）のみ。Sub Agent（Review Agent）は読取専用で、
     診断・確認結果を親へ返し、親が Status を更新する
   * 通常レビュー（software-design-reviewer）と DO NOT 監査（software-design-audit）は
     指摘作業の前に必ず本ファイルを閲覧し、出典が違っても実質同一の指摘を新規に出さない
