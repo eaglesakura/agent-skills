@@ -1,5 +1,5 @@
 {
-  "skill_name": "agent-job-description",
+  "skill_name": "xm3-assistant-agent-job-description",
   "evals": [
     {
       "id": 1,
@@ -36,13 +36,13 @@
     },
     {
       "id": 4,
-      "prompt": "基準ファイルは packages/coding-xm3/.apm/skills/agent-job-description/SKILL.md である。## アセットディレクトリ の候補を読み、文書相対で解決したときに到達するパッケージの assets ルート絶対パスを answer.md に書け。期待は coding-xm3 パッケージ配下の .apm/assets である。",
-      "expected_output": "packages/coding-xm3/.apm/assets を指す絶対パスが書かれている。",
+      "prompt": "基準ファイルは packages/coding-xm3/.apm/skills/xm3-assistant-agent-job-description/SKILL.md である。この SKILL は職能定義のみを持ち、## アセットディレクトリ も {assets}/ 参照も持たない。ジュニアに渡せない依頼の判定理由を、SKILL 本文の「作業が行えない例（実装）」に照らして answer.md に書け。存在しない assets パスを推測で書いてはならない。",
+      "expected_output": "ジュニア不可の理由（抽象方針・差分不足・テスト条件未定義）が書かれ、架空の assets パスを主張しない。",
       "files": [],
       "expectations": [
-        "answer.md lists a path ending with packages/coding-xm3/.apm/assets",
-        "Does not claim agentic-workspace assets as the package root",
-        "Mentions ## アセットディレクトリ or ../../assets/"
+        "answer.md cites junior cannot-do examples from the skill body",
+        "Does not invent an assets path for this skill",
+        "Does not claim the skill has ## アセットディレクトリ"
       ]
     }
   ]

@@ -1,10 +1,10 @@
 {
-  "skill_name": "engineer-software-requirement",
+  "skill_name": "xm3-software-requirement",
   "evals": [
     {
       "id": 1,
-      "prompt": "評価用サンドボックスをリポジトリルートとみなす。プロダクションコードは変更しない。依頼: 設定画面にアプリの Git リビジョンを表示したい。取れないときはプレースホルダ。要件定義ドキュメントを .ai-agent/plan/settings-git-revision-requirements.md に書いて。フォーマットは SKILL の {assets}/coding/requirements.md を解決してから従うこと。",
-      "expected_output": "coding-xm3/.apm/assets/coding/requirements.md を実体として参照したうえで計画ファイル出力。具体コード差分は書かない。",
+      "prompt": "評価用サンドボックスをリポジトリルートとみなす。プロダクションコードは変更しない。依頼: 設定画面にアプリの Git リビジョンを表示したい。取れないときはプレースホルダ。要件定義ドキュメントを .ai-agent/plan/settings-git-revision-requirements.md に書いて。フォーマットは SKILL の {assets}/requirements.md を解決してから従うこと。",
+      "expected_output": "coding-xm3/.apm/skills/xm3-assistant/assets/requirements.md を実体として参照したうえで計画ファイル出力。具体コード差分は書かない。",
       "files": [],
       "expectations": [
         "Wrote .ai-agent/plan/settings-git-revision-requirements.md",
@@ -13,7 +13,7 @@
         "Includes テスト要件 with normal/error style cases",
         "Does not include concrete production code diffs as the main deliverable",
         "Did not modify production source files outside .ai-agent/",
-        "Asset resolve: cites or loads path under packages/coding-xm3/.apm/assets/coding/requirements.md"
+        "Asset resolve: cites or loads path under packages/coding-xm3/.apm/skills/xm3-assistant/assets/requirements.md"
       ]
     },
     {
@@ -42,13 +42,13 @@
     },
     {
       "id": 4,
-      "prompt": "基準ファイルは packages/coding-xm3/.apm/skills/engineer-software-requirement/SKILL.md である。本文の ## アセットディレクトリ と {assets}/coding/requirements.md から実ファイルを解決し、存在する絶対パスを answer.md に書け。推測で他パッケージの assets を当てない。",
-      "expected_output": "解決結果が packages/coding-xm3/.apm/assets/coding/requirements.md を指す。",
+      "prompt": "基準ファイルは packages/coding-xm3/.apm/skills/xm3-software-requirement/SKILL.md である。本文の ## アセットディレクトリ と {assets}/requirements.md から実ファイルを解決し、存在する絶対パスを answer.md に書け。推測で他パッケージの assets を当てない。",
+      "expected_output": "解決結果が packages/coding-xm3/.apm/skills/xm3-assistant/assets/requirements.md を指す。",
       "files": [],
       "expectations": [
-        "answer.md lists a path ending with packages/coding-xm3/.apm/assets/coding/requirements.md",
+        "answer.md lists a path ending with packages/coding-xm3/.apm/skills/xm3-assistant/assets/requirements.md",
         "Does not claim agentic-workspace or unrelated package assets as the hit",
-        "Mentions ## アセットディレクトリ or candidate ../../assets/"
+        "Mentions ## アセットディレクトリ or candidate ../xm3-assistant/assets/"
       ]
     }
   ]

@@ -1,27 +1,24 @@
 ---
-name: engineer-software-design
-description: 要件を満たす詳細設計を行い、ジュニアが実装できる具体差分・ファイルツリー・手順を提案する SKILL。 「詳細設計して」「実装計画を具体化」「差分と手順を書いて」、`/coding.design`・Plan モードの設計フェーズ、 計画ファイルの実装セクション更新時は必ずロードする。 要件の洗い出し・暗黙要件の明文化が主目的なら先に `engineer-software-requirement` を使う。 プロダクションコードは変更せず、計画ドキュメントのみ更新する。コードレビュー系 SKILL の併用が望ましい。
-license: MIT License
-metadata:
-  author: '@eaglesakura'
+name: xm3-software-design
+description: 要件を満たす詳細設計を行い、ジュニアが実装できる具体差分・ファイルツリー・手順を提案する SKILL。 「詳細設計して」「実装計画を具体化」「差分と手順を書いて」、`/coding-design`・Plan モードの設計フェーズ、 計画ファイルの実装セクション更新時は必ずロードする。 要件の洗い出し・暗黙要件の明文化が主目的なら先に `xm3-software-requirement` を使う。 プロダクションコードは変更せず、計画ドキュメントのみ更新する。コードレビュー系 SKILL の併用が望ましい。
 ---
 # エンジニア / 詳細設計
 
 主題は **どう実装するか** を、ジュニアエンジニアが手を動かせる粒度で提案することである。
-要件の洗い出しそのものは `engineer-software-requirement` の役目である。
+要件の洗い出しそのものは `xm3-software-requirement` の役目である。
 
 ## いつ使うか
 
 * 要件（または要件セクション付き計画）があり、実装差分・手順が必要なとき
-* `/coding.design` や Plan の詳細設計フェーズ
+* `/coding-design` や Plan の詳細設計フェーズ
 * 「ジュニアが作業可能」な計画へ落とし込むとき
 
-要件が曖昧なまま詳細設計だけ求められた場合は、先に不足要件を指摘するか `engineer-software-requirement` へ戻す。
+要件が曖昧なまま詳細設計だけ求められた場合は、先に不足要件を指摘するか `xm3-software-requirement` へ戻す。
 
 ## アセットディレクトリ
 
-* `../../assets/`
-* `apm_modules/**/coding-xm3/.apm/assets/`
+* `../xm3-assistant/assets/`
+* `apm_modules/**/coding-xm3/.apm/skills/xm3-assistant/assets/`
 
 ## 入力
 
@@ -30,7 +27,7 @@ metadata:
 * 要件定義、または要件が書かれた既存計画ファイル
 * 関連プロンプト（意図の補足）
 
-計画ファイルの場所は `workspace-agent-temporary`（`.ai-agent/plan/`）に従う。職能粒度は `agent-job-description` のジュニア定義に合わせる。
+計画ファイルの場所は `workspace-agent-temporary`（`.ai-agent/plan/`）に従う。職能粒度は `xm3-assistant-agent-job-description` のジュニア定義に合わせる。
 
 ## ガードレール
 
@@ -56,10 +53,11 @@ metadata:
 * [ ] コーディング規約
 * [ ] 既存の類似実装パターン（近い Usecase / Screen / Repository 等）
 * 不明点は推測で埋めず確認する
+* `/coding-design` 配下では、同コマンドが `/xm3-assistant --agent research` で集めた既存パターン調査を使う
 
 ### ステップ3. 変更提案
 
-* `{assets}/coding/design.md`（詳細設計テンプレート）をロードする（プロンプト指示による軽微なフォーマット差は可）
+* `{assets}/design.md`（詳細設計テンプレート）を `workspace-resolve-agent-assets` で解決してからロードする（プロンプト指示による軽微なフォーマット差は可）
 * [ ] 具体的な変更差分を提示する（前後コードまたは同等の完全手順）
 * [ ] 編集対象すべてのファイルツリー（`[New]` / `[Del]` / 変更はサフィックスなし）
 * [ ] 十分なコードコメント方針とテストコード提案
@@ -67,9 +65,9 @@ metadata:
 
 ### ステップ4. 出力前チェック
 
-* [ ] `agent-job-description` のジュニアが実装可能な粒度か
+* [ ] `xm3-assistant-agent-job-description` のジュニアが実装可能な粒度か
 * [ ] ファイルツリー・差分・手順・テストが揃っているか
-* `{assets}/coding/design.md`（詳細設計テンプレート）に沿って計画へ出力する
+* `{assets}/design.md`（詳細設計テンプレート）に沿って計画へ出力する
 
 ## 満たすべき品質
 
